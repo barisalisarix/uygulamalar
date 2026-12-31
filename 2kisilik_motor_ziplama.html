@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>2 Kişilik Süper Motor Zıplama Parkuru</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: linear-gradient(90deg, #2b0a14 0%, #0d1321 50%, #052036 100%);
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .shell {
+    width: 100%; height: 100dvh; display: grid;
+    grid-template-columns: 152px 1fr 152px; gap: 8px; padding: 8px;
+  }
+
+  /* TWO SEPARATE MOTORCYCLE CONSOLES */
+  .pad {
+    border-radius: 26px; padding: 12px 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65), inset 0 2px 3px rgba(255,255,255,0.16);
+  }
+  .pad-p1 {
+    background: linear-gradient(170deg, #7c1414 0%, #2b0a10 55%, #16070a 100%);
+    border: 3px solid #ffb703;
+  }
+  .pad-p2 {
+    background: linear-gradient(170deg, #064e6b 0%, #071e36 55%, #04101f 100%);
+    border: 3px solid #22d3ee;
+  }
+  .pad-head {
+    width: 100%; text-align: center; padding: 5px; border-radius: 11px;
+    background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.18);
+  }
+  .pad-head .nm { font-size: 13px; font-weight: 950; }
+  .pad-p1 .nm { color: #ffd166; }
+  .pad-p2 .nm { color: #67e8f9; }
+  .pad-head small { font-size: 9px; color: #dbeafe; font-weight: 700; display: block; }
+
+  /* BIG BOUNCY JUMP BUTTON */
+  .jump-big {
+    width: 100%; height: 64px; border-radius: 18px;
+    border: 2.5px solid #fff;
+    font-size: 15px; font-weight: 950; color: #fff;
+    cursor: pointer; touch-action: none;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.4);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1.05;
+  }
+  .jump-big small { font-size: 9px; opacity: 0.9; font-weight: 800; }
+  .jump-big:active, .jump-big.active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.6); }
+  .pad-p1 .jump-big { background: linear-gradient(180deg, #ffb703, #e85d04); color: #1a0a00; }
+  .pad-p2 .jump-big { background: linear-gradient(180deg, #22d3ee, #0284c7); color: #021824; }
+
+  /* JOYSTICK */
+  .stick {
+    width: 98px; height: 98px; border-radius: 50%; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #111622, #262e42 70%, #0d111a 100%);
+    border: 2.5px solid rgba(255,255,255,0.45);
+    touch-action: none; cursor: grab;
+  }
+  .knob {
+    width: 46px; height: 46px; border-radius: 50%; pointer-events: none;
+    will-change: transform;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.65);
+  }
+  .pad-p1 .knob { background: radial-gradient(circle at 35% 30%, #fff0a6, #ffb703 48%, #a35a00); }
+  .pad-p2 .knob { background: radial-gradient(circle at 35% 30%, #cffafe, #22d3ee 48%, #0369a1); }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; width: 100%; }
+  .sm-btn.brake { background: linear-gradient(180deg, #e11d48, #9f1239); border-color: #fda4af; }
+  .sm-btn {
+    height: 40px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.12); color: #fff; font-size: 10px; font-weight: 900;
+    cursor: pointer; touch-action: none;
+  }
+  .sm-btn.nitro { background: linear-gradient(180deg, #a855f7, #6d28d9); border-color: #e9d5ff; }
+  .sm-btn.gas { background: linear-gradient(180deg, #10b981, #047857); border-color: #a7f3d0; }
+  .sm-btn:active, .sm-btn.active { transform: translateY(2px); }
+
+  .key-tip { font-size: 8.5px; color: rgba(255,255,255,0.7); text-align: center; line-height: 1.25; }
+
+  /* CENTER SCREEN */
+  .screen {
+    background: #0b101d; border-radius: 22px; border: 3px solid #35415c;
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+    min-width: 0; min-height: 0;
+  }
+  .hud {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 12px; background: linear-gradient(180deg, #1b2234, #101521);
+    border-bottom: 1px solid #2b344c; flex-shrink: 0;
+  }
+  .prog-wrap {
+    flex: 1; max-width: 340px; height: 16px; border-radius: 999px;
+    background: #0d121d; border: 1px solid #36415c; position: relative;
+  }
+  .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffb703, #22d3ee); width: 0%; }
+  .mk {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 15px; height: 15px; border-radius: 50%; border: 2px solid #fff;
+    font-size: 8px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+  .mk.p1 { background: #ffb703; color: #111; z-index: 3; }
+  .mk.p2 { background: #22d3ee; color: #041824; z-index: 2; }
+  .hbtn {
+    padding: 5px 10px; border-radius: 9px; border: 1.5px solid #485675;
+    background: #232b3e; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .hbtn.set { border-color: #ffb703; background: linear-gradient(180deg, #d97706, #92400e); }
+
+  .stage { flex: 1; position: relative; min-height: 0; overflow: hidden; }
+  #game { display: block; width: 100%; height: 100%; }
+
+  .overlay {
+    position: absolute; inset: 0; background: rgba(7, 10, 18, 0.8);
+    backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 20;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    width: 100%; max-width: 480px; background: linear-gradient(165deg, #1b2336, #111726);
+    border: 2px solid #3f4d6b; border-radius: 20px; padding: 18px 20px; text-align: center;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 950; color: #ffd166; }
+  .card p { margin: 0 0 12px; font-size: 12.5px; color: #a9b8d4; }
+  .t-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .opt {
+    padding: 9px 6px; border-radius: 11px; border: 2px solid #384461;
+    background: #222a3e; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .opt.selected { border-color: #ffd166; background: rgba(255,183,3,0.22); }
+  .cta {
+    padding: 11px 22px; border-radius: 12px; border: 2px solid #ffe49c;
+    background: linear-gradient(180deg, #ffb703, #d97706);
+    color: #160c00; font-size: 14px; font-weight: 950; cursor: pointer;
+    box-shadow: 0 4px 0 #78350f;
+  }
+  .cta-sec {
+    padding: 11px 16px; border-radius: 12px; border: 1.5px solid #4c5a7a;
+    background: #263047; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+
+  @media (max-width: 820px) {
+    .shell {
+      grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto;
+      grid-template-areas: "screen screen" "p1 p2";
+      gap: 6px; padding: 6px;
+    }
+    .screen { grid-area: screen; border-radius: 14px; }
+    .pad-p1 { grid-area: p1; } .pad-p2 { grid-area: p2; }
+    .pad { padding: 8px 6px; gap: 6px; }
+    .pad-head, .key-tip { display: none; }
+    .jump-big { height: 48px; font-size: 13px; }
+    .stick { width: 72px; height: 72px; }
+    .knob { width: 34px; height: 34px; }
+    .t-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- LEFT CONSOLE: SEN -->
+  <aside class="pad pad-p1" aria-label="Oyuncu 1 Motor Konsolu">
+    <div class="pad-head">
+      <div class="nm">🔥 SEN (P1)</div>
+      <small>Altın Süper Motor</small>
+    </div>
+
+    <button type="button" class="jump-big" id="p1Jump">⤒ ZIPLA!<small>Çift Zıplama! (W/Space)</small></button>
+
+    <div class="stick" id="stickP1"><div class="knob" id="knobP1"></div></div>
+
+    <div class="row2">
+      <button type="button" class="sm-btn brake" id="p1Brake">◀ FREN</button>
+      <button type="button" class="sm-btn nitro" id="p1Nitro">⚡ NITRO</button>
+      <button type="button" class="sm-btn gas" id="p1Gas">▶ GAZ</button>
+    </div>
+
+    <div class="key-tip">Klavye: D Gaz • A Fren<br/>W/Space: Zıpla • E: Nitro</div>
+  </aside>
+
+  <!-- CENTER SCREEN -->
+  <main class="screen">
+    <header class="hud">
+      <span style="font-size:12px;font-weight:900;color:#ffd166;" id="hudTrack">🌈 Gökyüzü Parkuru</span>
+      <div class="prog-wrap">
+        <div class="prog-fill" id="progFill"></div>
+        <div class="mk p2" id="mkP2" style="left:0%">2</div>
+        <div class="mk p1" id="mkP1" style="left:0%">1</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="hbtn" id="btnSound">🔊</button>
+        <button type="button" class="hbtn set" id="btnSettings">☰ AYARLAR</button>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="game"></canvas>
+
+      <!-- MENU -->
+      <div class="overlay" id="menuOverlay">
+        <div class="card">
+          <div style="font-size:44px;margin-bottom:4px;">🏍️⤒🏍️</div>
+          <h2>2 Kişilik Motor Zıplama!</h2>
+          <p>İki çok süper motorla <strong>zıp zıp zıplayarak</strong> yarışın! Yaylı trambolinler, dev rampalar, uçan platformlar ve <strong>çift zıplama</strong> sizi bekliyor!</p>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="cta" id="btnStart">▶ YARIŞI BAŞLAT</button>
+            <button type="button" class="cta-sec" id="btnMenuSet">☰ PARKUR SEÇ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="overlay hidden" id="setOverlay">
+        <div class="card">
+          <h2>☰ Parkur Ayarları</h2>
+          <p>Arkadaşınla hangi süper zıplama parkurunda yarışacaksınız?</p>
+          <div class="t-grid" id="trackGrid">
+            <button type="button" class="opt" data-t="flat">➖ Düz Parkur<br/><small>Dümdüz hız yarışı</small></button>
+            <button type="button" class="opt selected" data-t="sky">🌈 Gökyüzü<br/><small>Bol yay & platform</small></button>
+            <button type="button" class="opt" data-t="lava">🌋 Lav Parkuru<br/><small>Çok zor & rampalar</small></button>
+            <button type="button" class="opt" data-t="candy">🍭 Yaylı Dünya<br/><small>Çılgın zıp zıp!</small></button>
+            <button type="button" class="opt" data-t="desert">🏜️ Çöl Pisti<br/><small>Kum tepe & rampa</small></button>
+            <button type="button" class="opt" data-t="ice">❄️ Buzul Pisti<br/><small>Kaygan süper hız</small></button>
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;">
+            <button type="button" class="cta" id="btnApply">✓ SEÇ & BAŞLA</button>
+            <button type="button" class="cta-sec" id="btnCloseSet">Kapat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINISH -->
+      <div class="overlay hidden" id="finOverlay">
+        <div class="card">
+          <div style="font-size:48px;">🏆</div>
+          <h2 id="finTitle">KAZANDIN!</h2>
+          <p id="finSub">Müthiş zıplayarak bitiş çizgisini ilk sen geçtin!</p>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="cta" id="btnAgain">↻ TEKRAR YARIŞ</button>
+            <button type="button" class="cta-sec" id="btnFinSet">☰ PARKUR DEĞİŞTİR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT CONSOLE: ARKADAŞIN -->
+  <aside class="pad pad-p2" aria-label="Oyuncu 2 Motor Konsolu">
+    <div class="pad-head">
+      <div class="nm">⚡ ARKADAŞIN (P2)</div>
+      <small>Neon Süper Motor</small>
+    </div>
+
+    <button type="button" class="jump-big" id="p2Jump">⤒ ZIPLA!<small>Çift Zıplama! (↑/Enter)</small></button>
+
+    <div class="stick" id="stickP2"><div class="knob" id="knobP2"></div></div>
+
+    <div class="row2">
+      <button type="button" class="sm-btn brake" id="p2Brake">◀ FREN</button>
+      <button type="button" class="sm-btn nitro" id="p2Nitro">⚡ NITRO</button>
+      <button type="button" class="sm-btn gas" id="p2Gas">▶ GAZ</button>
+    </div>
+
+    <div class="key-tip">Klavye: → Gaz • ← Fren<br/>↑/Enter: Zıpla • L: Nitro</div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  // === AUDIO ===
+  let audioCtx = null, soundOn = true;
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function beep(f, d = 0.12, type = "triangle", v = 0.1, endF = null) {
+    const c = ensureAudio(); if (!c) return;
+    try {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, c.currentTime);
+      if (endF) o.frequency.exponentialRampToValueAtTime(endF, c.currentTime + d);
+      g.gain.setValueAtTime(v, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + d);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + d);
+    } catch {}
+  }
+  const boing = (big = false) => beep(big ? 190 : 250, big ? 0.24 : 0.14, "sine", 0.13, big ? 760 : 590);
+
+  // === TRACKS ===
+  const TRACKS = {
+    flat:   { name: "➖ Düz Parkur",      len: 13000, s1: "#0f172a", s2: "#334155", ground: "#1f2937", top: "#f8fafc", flat: true },
+    sky:    { name: "🌈 Gökyüzü Parkuru", len: 14000, s1: "#0c2d57", s2: "#38bdf8", ground: "#1e3a5f", top: "#4ade80" },
+    lava:   { name: "🌋 Lav Parkuru",     len: 17000, s1: "#1a0000", s2: "#dc2626", ground: "#3b0a0a", top: "#fb923c" },
+    candy:  { name: "🍭 Yaylı Dünya",     len: 15500, s1: "#3b0764", s2: "#ec4899", ground: "#4c1d95", top: "#fde047" },
+    desert: { name: "🏜️ Çöl Pisti",       len: 15000, s1: "#1e293b", s2: "#f59e0b", ground: "#78350f", top: "#fde68a" },
+    ice:    { name: "❄️ Buzul Pisti",     len: 16000, s1: "#082f49", s2: "#7dd3fc", ground: "#1e3a5f", top: "#e0f2fe" }
+  };
+  let trackId = "sky";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const stage = document.getElementById("stage");
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(280, Math.floor(r.width * dpr));
+    canvas.height = Math.max(180, Math.floor(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+
+  // Track features: bouncy springs, floating sky platforms, big ramps, flaming hoops!
+  let springs = [], platforms = [], ramps = [], particles = [], floats = [];
+  let state = "menu";
+  let camX = 0;
+
+  function groundY(x) {
+    const t = TRACKS[trackId];
+    const base = 365;
+    if (t.flat) return base;
+    if (x < 450 || x > t.len - 300) return base;
+    return base + Math.sin(x * 0.0042) * 52 + Math.cos(x * 0.009) * 24;
+  }
+
+  function buildTrack() {
+    const t = TRACKS[trackId];
+    springs = []; platforms = []; ramps = [];
+    if (t.flat) {
+      // Düz Parkur: clean flat straightaway!
+      return;
+    }
+    const spGap = trackId === "candy" ? 460 : 680;
+    for (let x = 580; x < t.len - 450; x += spGap + ((x * 7) % 220)) {
+      springs.push({ x, y: groundY(x), bounce: 0 });
+    }
+    for (let x = 900; x < t.len - 600; x += 980) {
+      const py = groundY(x) - 115 - ((x / 100) % 45);
+      platforms.push({ x, y: py, w: 220, h: 18 });
+    }
+    for (let x = 760; x < t.len - 500; x += 1120) {
+      ramps.push({ x, y: groundY(x) });
+    }
+  }
+
+  // Two super motorcycles!
+  let p1, p2;
+  const ctrl = {
+    p1: { gas: false, brake: false, nitro: false, stickX: 0 },
+    p2: { gas: false, brake: false, nitro: false, stickX: 0 }
+  };
+  const keys = {};
+
+  function makeBike(id) {
+    const is1 = id === "p1";
+    const startX = is1 ? 190 : 140;
+    return {
+      id, label: is1 ? "SEN (P1)" : "ARKADAŞIN (P2)",
+      c1: is1 ? "#ef233c" : "#0284c7",
+      c2: is1 ? "#ffb703" : "#22d3ee",
+      helmet: is1 ? "#ffd166" : "#67e8f9",
+      x: startX, y: groundY(startX) - 24,
+      vx: 0, vy: 0,
+      angle: 0, spin: 0,
+      jumpsLeft: 2, grounded: true,
+      squash: 1, nitroTimer: 0,
+      flipAnim: 0
+    };
+  }
+
+  function addFloat(x, y, txt, col) { floats.push({ x, y, txt, col, life: 0.75 }); }
+
+  function doJump(bike) {
+    if (state !== "playing") return;
+    if (bike.jumpsLeft > 0) {
+      const isDouble = bike.jumpsLeft === 1 && !bike.grounded;
+      bike.vy = isDouble ? -590 : -540;
+      bike.grounded = false;
+      bike.jumpsLeft--;
+      bike.squash = 1.25;
+      bike.flipAnim = isDouble ? 0.55 : 0.25;
+      boing(isDouble);
+      addFloat(bike.x, bike.y - 42, isDouble ? "ZIP ZIP! ⚡" : "ZIP! ↑", bike.c2);
+      for (let i = 0; i < 9; i++) {
+        particles.push({ x: bike.x, y: bike.y + 18, vx: (Math.random() - 0.5) * 180, vy: Math.random() * 80, r: 4, c: bike.c2, life: 0.35 });
+      }
+    }
+  }
+
+  function resetRace() {
+    buildTrack();
+    p1 = makeBike("p1");
+    p2 = makeBike("p2");
+    particles = []; floats = [];
+    camX = 0;
+  }
+
+  function startRace() {
+    ensureAudio(); resetRace(); state = "playing";
+    ["menuOverlay", "setOverlay", "finOverlay"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    document.getElementById("hudTrack").textContent = TRACKS[trackId].name;
+    beep(660, 0.16, "triangle", 0.1, 880);
+  }
+
+  function updateBike(b, dt) {
+    const t = TRACKS[trackId];
+    const c = ctrl[b.id];
+    const gas = c.gas || c.stickX > 0.2 || (b.id === "p1" ? keys["KeyD"] : keys["ArrowRight"]);
+    const brake = c.brake || c.stickX < -0.2 || (b.id === "p1" ? keys["KeyA"] : keys["ArrowLeft"]);
+    const nitro = c.nitro || (b.id === "p1" ? keys["KeyE"] : keys["KeyL"]);
+
+    if (nitro && b.nitroTimer <= 0) b.nitroTimer = 0.5;
+    b.nitroTimer = Math.max(0, b.nitroTimer - dt);
+    const boost = b.nitroTimer > 0 ? 1.48 : 1.0;
+
+    if (gas) b.vx += 720 * boost * dt;
+    else if (brake) b.vx -= 640 * dt;
+    else b.vx *= Math.pow(0.96, dt * 60);
+
+    b.vx = Math.max(-140, Math.min(680 * boost, b.vx));
+    b.vy += 1260 * dt;
+    const prevY = b.y;
+    b.x = Math.max(60, b.x + b.vx * dt);
+    b.y += b.vy * dt;
+
+    let landed = false;
+    // Check floating sky platforms
+    for (const pl of platforms) {
+      if (b.x > pl.x - 16 && b.x < pl.x + pl.w + 16 && b.vy >= 0 && prevY + 24 <= pl.y + 10 && b.y + 24 >= pl.y) {
+        b.y = pl.y - 24;
+        b.vy = 0;
+        landed = true;
+      }
+    }
+    // Ground collision
+    const gy = groundY(b.x) - 24;
+    if (b.y >= gy) {
+      b.y = gy;
+      if (b.vy > 220) {
+        b.squash = 0.78;
+        for (let i = 0; i < 6; i++) {
+          particles.push({ x: b.x, y: b.y + 20, vx: (Math.random() - 0.5) * 140, vy: -40 - Math.random() * 60, r: 3.5, c: "#f8fafc", life: 0.3 });
+        }
+      }
+      b.vy = 0;
+      landed = true;
+    }
+
+    if (landed) {
+      b.grounded = true;
+      b.jumpsLeft = 2;
+      const slope = (groundY(b.x + 8) - groundY(b.x - 8)) / 16;
+      b.angle += (Math.atan(slope) - b.angle) * Math.min(1, dt * 10);
+    } else {
+      b.grounded = false;
+      if (b.flipAnim > 0) {
+        b.flipAnim -= dt;
+        b.angle += dt * 11.5;
+      } else {
+        b.angle += (Math.max(-0.4, Math.min(0.35, b.vy * 0.0006)) - b.angle) * Math.min(1, dt * 6);
+      }
+    }
+
+    // Bouncy spring pads ("zıp zıp!")
+    for (const sp of springs) {
+      if (Math.abs(b.x - sp.x) < 34 && Math.abs(b.y + 22 - sp.y) < 32 && b.vy >= -40) {
+        b.vy = -760;
+        b.grounded = false;
+        b.jumpsLeft = 2;
+        b.flipAnim = 0.58;
+        b.squash = 1.32;
+        sp.bounce = 1;
+        boing(true);
+        addFloat(sp.x, sp.y - 50, "BOING! ZIP!", "#fde047");
+      }
+    }
+
+    // Ramps
+    for (const rm of ramps) {
+      if (Math.abs(b.x - rm.x) < 28 && b.grounded) {
+        b.vy = -520;
+        b.grounded = false;
+        b.jumpsLeft = 2;
+        boing(false);
+      }
+    }
+
+    b.squash += (1 - b.squash) * Math.min(1, dt * 12);
+    b.spin += b.vx * dt * 0.06;
+
+    // Nitro exhaust spark
+    if (b.nitroTimer > 0 && Math.random() < 0.7) {
+      particles.push({ x: b.x - 28, y: b.y + 4, vx: -120, vy: (Math.random() - 0.5) * 40, r: 5, c: "#c084fc", life: 0.22 });
+    }
+
+    // Finish line
+    if (b.x >= t.len && state === "playing") {
+      state = "finished";
+      document.getElementById("finTitle").textContent = b.id === "p1" ? "🏆 SEN KAZANDIN (P1)!" : "🏆 ARKADAŞIN KAZANDI (P2)!";
+      document.getElementById("finSub").textContent = `${b.label} süper zıplamalarla bitiş çizgisini ilk geçti!`;
+      document.getElementById("finOverlay").classList.remove("hidden");
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.22, "triangle", 0.12), i * 100));
+    }
+  }
+
+  function drawBike(b) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.angle);
+    ctx.scale(1 / b.squash, b.squash);
+
+    // Label
+    ctx.save();
+    ctx.rotate(-b.angle);
+    ctx.font = "900 10.5px system-ui,sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(0,0,0,0.72)";
+    ctx.beginPath(); ctx.roundRect(-34, -56, 68, 16, 6); ctx.fill();
+    ctx.fillStyle = b.c2; ctx.fillText(b.id === "p1" ? "SEN (P1)" : "P2", 0, -44);
+    ctx.restore();
+
+    // Wheels
+    [[-22, 12], [22, 12]].forEach(([wx, wy]) => {
+      ctx.save(); ctx.translate(wx, wy); ctx.rotate(b.spin);
+      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = b.c2; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    });
+
+    // Sleek superbike fairing
+    ctx.fillStyle = b.c1;
+    ctx.beginPath(); ctx.moveTo(-24, 2); ctx.lineTo(-4, -13); ctx.lineTo(25, -4); ctx.lineTo(18, 7); ctx.lineTo(-18, 7); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = b.c2; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Exhaust nitro flame
+    if (b.nitroTimer > 0) {
+      ctx.fillStyle = "#a855f7";
+      ctx.beginPath(); ctx.moveTo(-25, 3); ctx.lineTo(-50 - Math.random() * 14, -2); ctx.lineTo(-25, -6); ctx.closePath(); ctx.fill();
+    }
+
+    // Rider & helmet
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath(); ctx.roundRect(-11, -24, 14, 16, 5); ctx.fill();
+    ctx.fillStyle = b.helmet;
+    ctx.beginPath(); ctx.arc(1, -29, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(4, -32, 6, 4.5);
+
+    ctx.restore();
+  }
+
+  function render() {
+    const t = TRACKS[trackId];
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+
+    const sg = ctx.createLinearGradient(0, 0, 0, h);
+    sg.addColorStop(0, t.s1); sg.addColorStop(1, t.s2);
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    const scale = Math.min(1, h / 460);
+    ctx.scale(scale, scale);
+    const vw = w / scale, vh = h / scale;
+    ctx.translate(-camX, vh * 0.1);
+
+    // Ground
+    const startX = Math.floor(camX / 20) * 20 - 40;
+    const endX = camX + vw + 80;
+    ctx.beginPath();
+    ctx.moveTo(startX, vh + 240);
+    for (let x = startX; x <= endX; x += 20) ctx.lineTo(x, groundY(x));
+    ctx.lineTo(endX, vh + 240); ctx.closePath();
+    ctx.fillStyle = t.ground; ctx.fill();
+
+    ctx.beginPath();
+    for (let x = startX; x <= endX; x += 20) { if (x === startX) ctx.moveTo(x, groundY(x)); else ctx.lineTo(x, groundY(x)); }
+    ctx.strokeStyle = t.top; ctx.lineWidth = 9; ctx.stroke();
+
+    // Floating platforms
+    for (const pl of platforms) {
+      if (pl.x + pl.w < startX || pl.x > endX) continue;
+      ctx.fillStyle = "#334155";
+      ctx.beginPath(); ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 8); ctx.fill();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.stroke();
+    }
+
+    // Ramps
+    for (const rm of ramps) {
+      if (rm.x < startX - 50 || rm.x > endX + 50) continue;
+      ctx.fillStyle = "#ffb703";
+      ctx.beginPath(); ctx.moveTo(rm.x - 28, rm.y + 4); ctx.lineTo(rm.x + 26, rm.y - 26); ctx.lineTo(rm.x + 26, rm.y + 4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // Bouncy Spring Pads
+    for (const sp of springs) {
+      if (sp.x < startX - 50 || sp.x > endX + 50) continue;
+      const hOff = Math.sin(sp.bounce * Math.PI) * 14;
+      ctx.fillStyle = "#ec4899";
+      ctx.beginPath(); ctx.roundRect(sp.x - 26, sp.y - 12 - hOff, 52, 12, 6); ctx.fill();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("ZIP!", sp.x, sp.y - 3 - hOff);
+    }
+
+    // Finish line
+    const fx = t.len, fy = groundY(fx);
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#111" : "#fff";
+      ctx.fillRect(fx - 6, fy - 150 + i * 18, 12, 18);
+    }
+    ctx.fillStyle = "#ffd166"; ctx.font = "950 16px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🏁 BİTİŞ", fx, fy - 162);
+
+    // Bikes
+    if (p2) drawBike(p2);
+    if (p1) drawBike(p1);
+
+    // Particles & floating texts
+    for (const pt of particles) {
+      ctx.globalAlpha = Math.max(0, pt.life * 2);
+      ctx.fillStyle = pt.c; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (const fl of floats) {
+      ctx.globalAlpha = Math.max(0, fl.life * 1.4);
+      ctx.font = "950 15px system-ui,sans-serif"; ctx.textAlign = "center";
+      ctx.strokeStyle = "#000"; ctx.lineWidth = 4; ctx.strokeText(fl.txt, fl.x, fl.y);
+      ctx.fillStyle = fl.col; ctx.fillText(fl.txt, fl.x, fl.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  // === CONTROLS ===
+  function bindStick(wId, kId, pidKey) {
+    const w = document.getElementById(wId), k = document.getElementById(kId);
+    let pid = null;
+    const upd = (e) => {
+      const r = w.getBoundingClientRect();
+      const maxR = Math.min(26, r.width * 0.28);
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      k.style.transform = `translate(${dx}px,${dy}px)`;
+      ctrl[pidKey].stickX = dx / maxR;
+    };
+    const rst = () => { pid = null; ctrl[pidKey].stickX = 0; k.style.transform = "translate(0,0)"; };
+    w.addEventListener("pointerdown", (e) => { e.preventDefault(); ensureAudio(); pid = e.pointerId; w.setPointerCapture?.(e.pointerId); upd(e); });
+    w.addEventListener("pointermove", (e) => { if (pid === e.pointerId) { e.preventDefault(); upd(e); } });
+    w.addEventListener("pointerup", (e) => { if (pid === e.pointerId) rst(); });
+    w.addEventListener("pointercancel", (e) => { if (pid === e.pointerId) rst(); });
+  }
+  bindStick("stickP1", "knobP1", "p1");
+  bindStick("stickP2", "knobP2", "p2");
+
+  const bindHold = (id, obj, prop) => {
+    const el = document.getElementById(id);
+    const on = (e) => { e.preventDefault(); ensureAudio(); obj[prop] = true; el.classList.add("active"); };
+    const off = (e) => { e.preventDefault(); obj[prop] = false; el.classList.remove("active"); };
+    el.addEventListener("pointerdown", on); el.addEventListener("pointerup", off); el.addEventListener("pointerleave", off); el.addEventListener("pointercancel", off);
+  };
+  bindHold("p1Gas", ctrl.p1, "gas"); bindHold("p1Nitro", ctrl.p1, "nitro");
+  bindHold("p2Gas", ctrl.p2, "gas"); bindHold("p2Nitro", ctrl.p2, "nitro");
+  bindHold("p1Brake", ctrl.p1, "brake"); bindHold("p2Brake", ctrl.p2, "brake");
+
+  document.getElementById("p1Jump").addEventListener("pointerdown", (e) => { e.preventDefault(); ensureAudio(); doJump(p1); });
+  document.getElementById("p2Jump").addEventListener("pointerdown", (e) => { e.preventDefault(); ensureAudio(); doJump(p2); });
+
+  document.getElementById("btnStart").addEventListener("click", startRace);
+  document.getElementById("btnAgain").addEventListener("click", startRace);
+  document.getElementById("btnApply").addEventListener("click", startRace);
+  document.getElementById("btnSettings").addEventListener("click", () => document.getElementById("setOverlay").classList.remove("hidden"));
+  document.getElementById("btnMenuSet").addEventListener("click", () => document.getElementById("setOverlay").classList.remove("hidden"));
+  document.getElementById("btnFinSet").addEventListener("click", () => { document.getElementById("finOverlay").classList.add("hidden"); document.getElementById("setOverlay").classList.remove("hidden"); });
+  document.getElementById("btnCloseSet").addEventListener("click", () => document.getElementById("setOverlay").classList.add("hidden"));
+  document.getElementById("btnSound").addEventListener("click", () => { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; });
+
+  document.querySelectorAll("#trackGrid .opt").forEach(b => b.addEventListener("click", () => {
+    trackId = b.dataset.t;
+    document.querySelectorAll("#trackGrid .opt").forEach(x => x.classList.toggle("selected", x === b));
+    document.getElementById("hudTrack").textContent = TRACKS[trackId].name;
+  }));
+
+  window.addEventListener("keydown", (e) => {
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+    keys[e.code] = true;
+    if (e.code === "KeyW" || e.code === "Space") doJump(p1);
+    if (e.code === "ArrowUp" || e.code === "Enter") doJump(p2);
+  });
+  window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.035, (ts - lastTs) / 1000); lastTs = ts;
+    for (const sp of springs) sp.bounce = Math.max(0, sp.bounce - dt * 4);
+    for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; if (pt.life <= 0) particles.splice(i, 1); }
+    for (let i = floats.length - 1; i >= 0; i--) { floats[i].y -= 38 * dt; floats[i].life -= dt; if (floats[i].life <= 0) floats.splice(i, 1); }
+
+    if (state === "playing") {
+      updateBike(p1, dt); updateBike(p2, dt);
+      const t = TRACKS[trackId];
+      const lead = Math.max(p1.x, p2.x);
+      camX += (lead - 260 - camX) * Math.min(1, dt * 6);
+      document.getElementById("mkP1").style.left = `${Math.min(100, (p1.x / t.len) * 100)}%`;
+      document.getElementById("mkP2").style.left = `${Math.min(100, (p2.x / t.len) * 100)}%`;
+      document.getElementById("progFill").style.width = `${Math.min(100, (lead / t.len) * 100)}%`;
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener("load", () => { resize(); resetRace(); lastTs = performance.now(); requestAnimationFrame(loop); });
+})();
+</script>
+</body>
+</html>

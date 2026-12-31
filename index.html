@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Oyunlarım & Uygulamalarım — Ana Sayfa</title>
+<style>
+  :root {
+    --bg: #0c1018;
+    --card: #161c2a;
+    --card-hover: #1e2638;
+    --border: #2c3750;
+    --gs-red: #A90432;
+    --gs-yellow: #FDB912;
+    --cyan: #38bdf8;
+    --text: #f4f7fc;
+    --muted: #9aa7c0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(169,4,50,0.28) 0%, transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(56,189,248,0.18) 0%, transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 18px 42px;
+  }
+
+  /* HERO */
+  .hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    flex-wrap: wrap;
+    padding: 22px 24px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(169,4,50,0.35), rgba(22,28,42,0.92) 55%, rgba(0,45,114,0.32));
+    border: 1.5px solid rgba(253,185,18,0.42);
+    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 950;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .hero h1 span { color: var(--gs-yellow); }
+  .hero p {
+    margin: 0;
+    font-size: 14px;
+    color: #cbd5e8;
+    max-width: 560px;
+    line-height: 1.45;
+  }
+  .stat-pill {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 112px; padding: 12px 16px; border-radius: 16px;
+    background: rgba(12,16,24,0.65); border: 1.5px solid rgba(253,185,18,0.5);
+  }
+  .stat-pill strong { font-size: 28px; font-weight: 950; color: var(--gs-yellow); line-height: 1; }
+  .stat-pill small { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 8px 14px; border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--card); color: #dce4f5;
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .filter-btn:hover { border-color: #546487; }
+  .filter-btn.active {
+    background: linear-gradient(180deg, var(--gs-yellow), #cf9100);
+    color: #160f04; border-color: #ffe285;
+  }
+  .search {
+    flex: 1; min-width: 200px; max-width: 300px;
+    padding: 9px 14px; border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: #111622; color: #fff; font-size: 13px;
+    outline: none;
+  }
+  .search:focus { border-color: var(--gs-yellow); }
+
+  /* APP GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .app-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.32);
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gs-yellow);
+    background: var(--card-hover);
+  }
+  .card-banner {
+    height: 92px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 46px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .badge-mode {
+    position: absolute; top: 8px; right: 8px;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(10,14,22,0.78);
+    border: 1px solid rgba(255,255,255,0.22);
+    font-size: 10.5px; font-weight: 800; color: #fff;
+  }
+  .app-title {
+    margin: 0; font-size: 17px; font-weight: 900; color: #fff; line-height: 1.25;
+  }
+  .app-desc {
+    margin: 0; font-size: 12.8px; color: var(--muted); line-height: 1.45; flex: 1;
+  }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 10.5px; font-weight: 700;
+    padding: 3px 8px; border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #d6e0f5;
+  }
+  .play-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    width: 100%; padding: 11px 14px; border-radius: 12px;
+    text-decoration: none;
+    background: linear-gradient(180deg, var(--gs-yellow), #cf9100);
+    color: #171005; font-size: 13.5px; font-weight: 950;
+    border: 1.5px solid #ffe494;
+    box-shadow: 0 4px 0 #785200;
+    transition: transform 0.08s ease;
+  }
+  .play-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #785200; }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center; padding: 36px 16px;
+    color: var(--muted); font-size: 14px; font-weight: 700;
+    background: var(--card); border-radius: 16px; border: 1px dashed var(--border);
+  }
+
+  /* FOOTER */
+  footer {
+    margin-top: 28px; padding: 16px 18px;
+    border-radius: 16px;
+    background: rgba(22,28,42,0.75);
+    border: 1px solid var(--border);
+    font-size: 12.2px; color: var(--muted);
+    line-height: 1.55;
+  }
+  footer code {
+    background: #0d121d; color: #ffe28a;
+    padding: 2px 6px; border-radius: 6px;
+    font-size: 11.5px;
+  }
+  .file-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>🎮 Oyun & <span>Uygulama</span> Merkezi</h1>
+      <p>Yaptığımız tüm futbol ve motor/araba yarışı oyunları burada tek yerde! İstediğin oyuna tıkla ve hemen oyna.</p>
+    </div>
+    <div class="stat-pill">
+      <strong id="appCount">4</strong>
+      <small>TOPLAM OYUN</small>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Filtreleme ve arama">
+    <div class="filters" id="filterBar">
+      <button type="button" class="filter-btn active" data-cat="all">Tümü</button>
+      <button type="button" class="filter-btn" data-cat="futbol">⚽ Futbol</button>
+      <button type="button" class="filter-btn" data-cat="yaris">🏍️ Yarış</button>
+      <button type="button" class="filter-btn" data-cat="2p">👥 2 Kişilik</button>
+      <button type="button" class="filter-btn" data-cat="1p">🕹️ Tek Kişilik</button>
+    </div>
+    <input type="search" id="searchInput" class="search" placeholder="Oyun ara (ör. GS, motor, derbi)..." aria-label="Oyun ara" />
+  </section>
+
+  <main class="grid" id="appGrid"></main>
+
+  <footer>
+    <strong>📦 GitHub Pages Klasör Notu:</strong> Bu <code>index.html</code> dosyasını ve aşağıdaki oyun dosyalarını aynı klasöre (<code>barisalisarix/uygulamalar</code>) yüklediğinde tüm bağlantılar otomatik çalışır.
+    <div class="file-list" id="fileList"></div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // === TÜM UYGULAMALAR LİSTESİ (Yeni uygulama yaptıkça buraya eklenecek!) ===
+  const APPS = [
+    {
+      id: "superlig-futbol",
+      title: "Süper Lig Futbol Konsolu",
+      file: "./superlig_futbol_konsolu.html",
+      icon: "⚽",
+      mode: "1 Kişilik",
+      cats: ["futbol", "1p"],
+      bannerBg: "linear-gradient(135deg, #A90432 0%, #5c021b 55%, #FDB912 100%)",
+      desc: "Hep Galatasaray olarak 2026-27 Süper Lig'deki 17 takıma karşı oyna! Hakem düdüğü, faul, sarı/kırmızı kart, zıplama, kayarak çalım ve 40 dk seçeneği var.",
+      tags: ["Galatasaray", "17 Rakip", "Hakem & Kart", "4 Hava Modu"]
+    },
+    {
+      id: "gs-fb-2p",
+      title: "GS vs FB — 2 Kişilik Derbi",
+      file: "./gs_fb_2kisilik_konsol.html",
+      icon: "🏆",
+      mode: "2 Kişilik",
+      cats: ["futbol", "2p"],
+      bannerBg: "linear-gradient(135deg, #A90432 0%, #1c2436 50%, #002D72 100%)",
+      desc: "Aynı cihazda iki ayrı konsolla arkadaşınla kapış! Sol: Sen (GS), Sağ: Arkadaşın (FB). 6v6 büyük ordu, süper şut, canlı spiker, hakem ve 6 saha modu!",
+      tags: ["GS vs FB", "6v6 Ordu", "Fırtına & Halı Saha", "Hakem & Kart"]
+    },
+    {
+      id: "motor-araba",
+      title: "Ekstrem Motor & Araba Yarışı",
+      file: "./motor_araba_yarisi.html",
+      icon: "🏎️",
+      mode: "Sen vs AI",
+      cats: ["yaris", "1p"],
+      bannerBg: "linear-gradient(135deg, #ea580c 0%, #7c2d12 52%, #ffb703 100%)",
+      desc: "Sen vs Gemini AI! 8 farklı motor ve 8 farklı araba garajı, altın analog joystick, ön kaldırma/eğilme, çocuk parkuru, mini parkurlar ve aşırı zor parkurlar!",
+      tags: ["8 Motor / 8 Araba", "Altın Joystick", "Çocuk & Zor Parkur", "Nitro"]
+    },
+    {
+      id: "motor-ziplama-2p",
+      title: "2 Kişilik Motor Zıplama Parkuru",
+      file: "./2kisilik_motor_ziplama.html",
+      icon: "🏍️",
+      mode: "2 Kişilik",
+      cats: ["yaris", "2p"],
+      bannerBg: "linear-gradient(135deg, #0284c7 0%, #4c1d95 55%, #ec4899 100%)",
+      desc: "İki süper motorla zıp zıp zıplayarak yarışın! Çift zıplama, yaylı trambolinler, uçan platformlar, fren/nitro tuşları ve Düz Parkur dahil 6 parkur!",
+      tags: ["Çift Zıplama", "Yaylı Trambolin", "Düz Parkur", "Fren & Nitro"]
+    }
+  ];
+
+  let activeCat = "all";
+  let query = "";
+
+  const grid = document.getElementById("appGrid");
+  const fileList = document.getElementById("fileList");
+  const appCount = document.getElementById("appCount");
+
+  function render() {
+    const q = query.trim().toLocaleLowerCase("tr");
+    const filtered = APPS.filter(a => {
+      const catOk = activeCat === "all" || a.cats.includes(activeCat);
+      const qOk = !q ||
+        a.title.toLocaleLowerCase("tr").includes(q) ||
+        a.desc.toLocaleLowerCase("tr").includes(q) ||
+        a.tags.some(t => t.toLocaleLowerCase("tr").includes(q));
+      return catOk && qOk;
+    });
+
+    appCount.textContent = String(APPS.length);
+    fileList.innerHTML = APPS.map(a => `<code>${a.file.replace("./", "")}</code>`).join("");
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty">Aramana uygun oyun bulunamadı. Başka bir kelime dene veya "Tümü" seçeneğine tıkla!</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(a => `
+      <article class="app-card">
+        <div class="card-banner" style="background:${a.bannerBg};">
+          <span>${a.icon}</span>
+          <span class="badge-mode">${a.mode}</span>
+        </div>
+        <h2 class="app-title">${a.title}</h2>
+        <p class="app-desc">${a.desc}</p>
+        <div class="tags">${a.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+        <a class="play-btn" href="${a.file}">▶ OYNA</a>
+      </article>
+    `).join("");
+  }
+
+  document.querySelectorAll("#filterBar .filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll("#filterBar .filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    query = e.target.value;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>GS vs FB — 2 Kişilik Futbol Konsolu</title>
+<style>
+  :root {
+    --gs-red: #A90432;
+    --gs-yellow: #FDB912;
+    --fb-navy: #002D72;
+    --fb-yellow: #FFED00;
+    --bg: #0c0f16;
+    --text: #f4f7fb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: linear-gradient(90deg, #2b0914 0%, #10141c 50%, #071936 100%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .shell {
+    width: 100%; height: 100dvh; display: grid;
+    grid-template-columns: 128px 1fr 128px; gap: 4px; padding: 3px;
+  }
+
+  /* TWO SEPARATE CONSOLES (LEFT = GS, RIGHT = FB) */
+  .pad {
+    border-radius: 20px; padding: 8px 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65), inset 0 2px 3px rgba(255,255,255,0.16);
+    position: relative;
+  }
+  .pad-gs {
+    background: linear-gradient(170deg, #6d0421 0%, #2a0c15 55%, #18080e 100%);
+    border: 3px solid var(--gs-yellow);
+  }
+  .pad-fb {
+    background: linear-gradient(170deg, #07306e 0%, #081a38 55%, #061024 100%);
+    border: 3px solid var(--fb-yellow);
+  }
+
+  .pad-header {
+    text-align: center; width: 100%;
+    padding: 5px 6px; border-radius: 12px;
+    background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.18);
+  }
+  .pad-team { font-size: 13px; font-weight: 950; letter-spacing: 0.04em; }
+  .pad-gs .pad-team { color: var(--gs-yellow); }
+  .pad-fb .pad-team { color: var(--fb-yellow); }
+  .pad-sub { font-size: 9.5px; color: #dbe3f4; font-weight: 700; margin-top: 1px; }
+
+  /* ANALOG JOYSTICKS */
+  .stick {
+    width: 96px; height: 96px; border-radius: 50%;
+    position: relative; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #13161f 0%, #242a38 68%, #10131a 100%);
+    border: 3px solid #6b7280;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,0.85);
+    touch-action: none; cursor: grab;
+  }
+  .pad-gs .stick { border-color: var(--gs-yellow); box-shadow: inset 0 6px 14px rgba(0,0,0,0.85), 0 0 14px rgba(253,185,18,0.3); }
+  .pad-fb .stick { border-color: var(--fb-yellow); box-shadow: inset 0 6px 14px rgba(0,0,0,0.85), 0 0 14px rgba(255,237,0,0.3); }
+
+  .knob {
+    width: 46px; height: 46px; border-radius: 50%; pointer-events: none;
+    will-change: transform; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.55);
+  }
+  .pad-gs .knob {
+    background: radial-gradient(circle at 35% 30%, #fff0a6, #FDB912 45%, #a87400 100%);
+    border: 2px solid #fff3bd;
+  }
+  .pad-fb .knob {
+    background: radial-gradient(circle at 35% 30%, #fff6a6, #FFED00 45%, #002D72 100%);
+    border: 2px solid #fff7c2;
+  }
+  .knob::after {
+    content: ""; width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.6);
+  }
+
+  /* 4 ACTION BUTTONS PER CONSOLE */
+  .btn-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 100%;
+  }
+  .abtn {
+    height: 46px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.28);
+    color: #fff; font-size: 11px; font-weight: 900; line-height: 1.05;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; touch-action: none;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.28);
+  }
+  .abtn small { font-size: 8px; opacity: 0.88; font-weight: 700; }
+  .abtn:active, .abtn.active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.6); }
+  .b-shoot { background: linear-gradient(180deg, #e11d48, #9f1239); }
+  .b-pass  { background: linear-gradient(180deg, #f59e0b, #b45309); color: #1a1004; }
+  .b-skill { background: linear-gradient(180deg, #0ea5e9, #0369a1); }
+  .b-jump  { background: linear-gradient(180deg, #10b981, #047857); }
+
+  .key-tip { font-size: 8.5px; color: rgba(255,255,255,0.72); text-align: center; line-height: 1.25; }
+
+  /* CENTER STADIUM SCREEN */
+  .screen {
+    background: #0b0e14; border-radius: 16px; border: 2px solid #353f56;
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+    box-shadow: inset 0 4px 18px rgba(0,0,0,0.85);
+    min-width: 0; min-height: 0;
+  }
+  .hud {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 12px;
+    background: linear-gradient(180deg, #1a2030, #10141f);
+    border-bottom: 1px solid #2b344a; flex-shrink: 0;
+  }
+  .score-box {
+    display: flex; align-items: center; gap: 8px;
+    background: #1f2636; border: 1px solid #3a4560; border-radius: 12px; padding: 4px 11px;
+  }
+  .sc-team { font-size: 13px; font-weight: 950; display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; }
+  .sc-num { font-size: 20px; font-weight: 950; min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+  .clock {
+    background: #0c1018; border: 1px solid #3c4866; border-radius: 9px;
+    padding: 4px 10px; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums;
+  }
+  .hud-actions { display: flex; align-items: center; gap: 6px; }
+  .hbtn {
+    padding: 5px 10px; border-radius: 9px; border: 1.5px solid #485675;
+    background: #232b3e; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .hbtn.settings { border-color: var(--gs-yellow); background: linear-gradient(180deg, #A90432, #700220); }
+
+  .comm-bar {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(10, 14, 22, 0.76); border: 1px solid rgba(253,185,18,0.45);
+    padding: 3px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; color: #ffe58f;
+    pointer-events: none; z-index: 6; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .stage { flex: 1; position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #pitch { display: block; width: 100%; height: 100%; }
+
+  /* OVERLAYS */
+  .overlay {
+    position: absolute; inset: 0; background: rgba(9, 12, 19, 0.78);
+    backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 20;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    width: 100%; max-width: 470px; max-height: 92%; overflow-y: auto;
+    background: linear-gradient(165deg, #1b2232, #121722);
+    border: 2px solid #3d4864; border-radius: 20px; padding: 18px 20px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 950; color: var(--gs-yellow); }
+  .card p { margin: 0 0 12px; font-size: 12.5px; color: #a7b3cc; }
+  .w-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px; }
+  .opt-btn {
+    padding: 8px 4px; border-radius: 10px; border: 2px solid #353f57;
+    background: #22293a; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .opt-btn.selected { border-color: var(--gs-yellow); background: rgba(169,4,50,0.45); }
+  .d-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cta {
+    padding: 10px 22px; border-radius: 12px; border: 2px solid #ffe28a;
+    background: linear-gradient(180deg, #FDB912, #c98c00);
+    color: #191014; font-size: 14px; font-weight: 950; cursor: pointer;
+    box-shadow: 0 4px 0 #785300;
+  }
+  .cta-sec {
+    padding: 10px 16px; border-radius: 12px; border: 1.5px solid #4c5875;
+    background: #262f42; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .goal-txt h1 {
+    margin: 0; font-size: clamp(36px, 7vw, 64px); font-weight: 950;
+    color: #FDB912; text-shadow: 0 5px 0 #A90432, 0 12px 26px rgba(0,0,0,0.85);
+  }
+  .goal-txt p { margin: 6px 0 0; font-size: 18px; font-weight: 900; color: #fff; }
+
+  @media (max-width: 820px) {
+    .shell {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr auto;
+      grid-template-areas: "screen screen" "gs fb";
+      gap: 6px; padding: 6px;
+    }
+    .screen { grid-area: screen; border-radius: 14px; }
+    .pad-gs { grid-area: gs; }
+    .pad-fb { grid-area: fb; }
+    .pad { padding: 8px 6px; border-radius: 18px; flex-direction: row; gap: 6px; }
+    .pad-header, .key-tip { display: none; }
+    .stick { width: 88px; height: 88px; }
+    .knob { width: 42px; height: 42px; }
+    .abtn { height: 38px; font-size: 10px; border-radius: 10px; }
+    .btn-grid { gap: 4px; width: 112px; }
+    .w-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- LEFT CONSOLE: SEN (GALATASARAY) -->
+  <aside class="pad pad-gs" aria-label="Galatasaray Konsolu">
+    <div class="pad-header">
+      <div class="pad-team">★ SEN: GS</div>
+      <div class="pad-sub">Galatasaray • Konsol 1</div>
+    </div>
+
+    <div class="stick" id="stickGS" aria-label="GS Analog Joystick">
+      <div class="knob" id="knobGS"></div>
+    </div>
+
+    <div class="btn-grid">
+      <button type="button" class="abtn b-shoot" id="gsShoot">A<small>ŞUT</small></button>
+      <button type="button" class="abtn b-pass"  id="gsPass">B<small>PAS</small></button>
+      <button type="button" class="abtn b-skill" id="gsSkill">Y<small>ÇALIM</small></button>
+      <button type="button" class="abtn b-jump"  id="gsJump">X<small>ZIPLA</small></button>
+    </div>
+
+    <button type="button" class="hbtn" id="gsSwitch" style="width:100%;justify-content:center;border-color:#FDB912;">⇄ Oyuncu Değiş (Tab)</button>
+    <div class="key-tip">Klavye: WASD • Space: Şut<br/>E: Pas • Q: Çalım • F: Zıpla</div>
+  </aside>
+
+  <!-- CENTER STADIUM SCREEN -->
+  <main class="screen">
+    <header class="hud">
+      <div class="score-box">
+        <span class="sc-team" style="color:#FDB912;">
+          <span class="dot" style="background:linear-gradient(90deg,#A90432 50%,#FDB912 50%);"></span>GS
+        </span>
+        <span class="sc-num" id="scGS" style="color:#FDB912;">0</span>
+        <span style="color:#64748b;font-weight:900;">-</span>
+        <span class="sc-num" id="scFB" style="color:#FFED00;">0</span>
+        <span class="sc-team" style="color:#FFED00;">
+          FB<span class="dot" style="background:linear-gradient(90deg,#002D72 50%,#FFED00 50%);"></span>
+        </span>
+      </div>
+
+      <div class="clock" id="hudClock">02:00</div>
+
+      <div class="hud-actions">
+        <button type="button" class="hbtn" id="btnSound" aria-label="Ses">🔊</button>
+        <button type="button" class="hbtn settings" id="btnSettings">☰ AYARLAR</button>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="comm-bar" id="commBar">🎙️ Derbi başladı! Top Galatasaray ve Fenerbahçe arasında!</div>
+      <canvas id="pitch"></canvas>
+
+      <!-- START MENU -->
+      <div class="overlay" id="menuOverlay">
+        <div class="card">
+          <div style="font-size:38px;margin-bottom:4px;">⚽🏆</div>
+          <h2>2 Kişilik Derbi Konsolu</h2>
+          <p><strong style="color:#FDB912;">Sol Konsol (Sen): Galatasaray</strong> vs <strong style="color:#FFED00;">Sağ Konsol (Arkadaşın): Fenerbahçe</strong>.<br/>Aynı cihazda iki konsolla yan yana oynayın!</p>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="cta" id="btnStart">▶ MAÇA BAŞLA</button>
+            <button type="button" class="cta-sec" id="btnMenuSettings">☰ AYARLAR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="overlay hidden" id="settingsOverlay">
+        <div class="card" style="max-width:540px;">
+          <h2>☰ Derbi Ayarları (GS vs FB)</h2>
+          <p>Hava durumunu, takım büyüklüğünü (<strong>6v6 Büyük Ordu!</strong>), süreyi ve yıldız oyuncunu seçin.</p>
+
+          <div style="font-size:10.5px;font-weight:800;color:#b7c4dd;text-align:left;margin:4px 0;">1. HAVA & SAHA DURUMU</div>
+          <div class="w-grid" id="wGrid" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="opt-btn selected" data-w="grass">🌿 Çim Saha</button>
+            <button type="button" class="opt-btn" data-w="sunny">☀️ Güneşli</button>
+            <button type="button" class="opt-btn" data-w="rainy">🌧️ Yağmur</button>
+            <button type="button" class="opt-btn" data-w="snowy">❄️ Kar</button>
+            <button type="button" class="opt-btn" data-w="storm">⛈️ Fırtınalı</button>
+            <button type="button" class="opt-btn" data-w="turf">🏟️ Halı Saha</button>
+          </div>
+
+          <div style="font-size:10.5px;font-weight:800;color:#b7c4dd;text-align:left;margin:8px 0 4px;">2. TAKIM ORDUSU BOYUTU</div>
+          <div class="d-row" id="szRow" style="margin-bottom:10px;">
+            <button type="button" class="opt-btn selected" data-sz="6">👥 6v6 Büyük Ordu (12 Oyuncu)</button>
+            <button type="button" class="opt-btn" data-sz="3">⚡ 3v3 Hızlı Derbi (6 Oyuncu)</button>
+          </div>
+
+          <div style="font-size:10.5px;font-weight:800;color:#b7c4dd;text-align:left;margin:8px 0 4px;">3. GALATASARAY YILDIZIN (SEN)</div>
+          <div class="w-grid" id="gsStarGrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px;">
+            <button type="button" class="opt-btn selected" data-pnum="45">#45<br/>Osimhen</button>
+            <button type="button" class="opt-btn" data-pnum="53">#53<br/>B. Alper</button>
+            <button type="button" class="opt-btn" data-pnum="10">#10<br/>L. Sané</button>
+            <button type="button" class="opt-btn" data-pnum="20">#20<br/>İlkay</button>
+          </div>
+
+          <div style="font-size:10.5px;font-weight:800;color:#b7c4dd;text-align:left;margin:8px 0 4px;">4. MAÇ SÜRESİ</div>
+          <div class="d-row" id="dRow">
+            <button type="button" class="opt-btn" data-d="60">1 dk</button>
+            <button type="button" class="opt-btn selected" data-d="120">2 dk</button>
+            <button type="button" class="opt-btn" data-d="180">3 dk</button>
+            <button type="button" class="opt-btn" data-d="300">5 dk</button>
+            <button type="button" class="opt-btn" data-d="2400">40 dk</button>
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;">
+            <button type="button" class="cta" id="btnApplyStart">✓ KAYDET & BAŞLA</button>
+            <button type="button" class="cta-sec" id="btnCloseSet">Kapat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REFEREE CARD / FOUL BANNER -->
+      <div class="overlay hidden" id="refOverlay" style="background:rgba(10,6,12,0.28);pointer-events:none;z-index:22;">
+        <div class="goal-txt" style="text-align:center;">
+          <div id="refCardIcon" style="font-size:64px;line-height:1;">🟨</div>
+          <h1 id="refTitle" style="font-size:clamp(30px,5.5vw,52px);">FAUL!</h1>
+          <p id="refSub">Hakem düdük çaldı!</p>
+        </div>
+      </div>
+
+      <!-- GOAL BANNER -->
+      <div class="overlay hidden" id="goalOverlay" style="background:rgba(10,6,12,0.4);pointer-events:none;">
+        <div class="goal-txt">
+          <h1 id="goalTitle">GOOOOL!</h1>
+          <p id="goalSub">Galatasaray attı!</p>
+        </div>
+      </div>
+
+      <!-- GAME OVER -->
+      <div class="overlay hidden" id="endOverlay">
+        <div class="card">
+          <div style="font-size:44px;">🏆</div>
+          <h2 id="endTitle">MAÇ BİTTİ</h2>
+          <div id="endScore" style="font-size:40px;font-weight:950;margin:8px 0;">2 - 1</div>
+          <p id="endSub">Harika derbiydi!</p>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="cta" id="btnRematch">↻ TEKRAR OYNA</button>
+            <button type="button" class="cta-sec" id="btnEndSet">☰ AYARLAR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT CONSOLE: ARKADAŞIN (FENERBAHÇE) -->
+  <aside class="pad pad-fb" aria-label="Fenerbahçe Konsolu">
+    <div class="pad-header">
+      <div class="pad-team">ARKADAŞIN: FB</div>
+      <div class="pad-sub">Fenerbahçe • Konsol 2</div>
+    </div>
+
+    <div class="stick" id="stickFB" aria-label="FB Analog Joystick">
+      <div class="knob" id="knobFB"></div>
+    </div>
+
+    <div class="btn-grid">
+      <button type="button" class="abtn b-shoot" id="fbShoot">A<small>ŞUT</small></button>
+      <button type="button" class="abtn b-pass"  id="fbPass">B<small>PAS</small></button>
+      <button type="button" class="abtn b-skill" id="fbSkill">Y<small>ÇALIM</small></button>
+      <button type="button" class="abtn b-jump"  id="fbJump">X<small>ZIPLA</small></button>
+    </div>
+
+    <button type="button" class="hbtn" id="fbSwitch" style="width:100%;justify-content:center;border-color:#FFED00;">⇄ Oyuncu Değiş (M)</button>
+    <div class="key-tip">Klavye: Oklar • Enter: Şut<br/>Shift: Pas • L: Çalım • K: Zıpla</div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  // === SOUND ===
+  let audioCtx = null, soundOn = true;
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function beep(f, d = 0.1, type = "triangle", v = 0.1, endF = null) {
+    const c = ensureAudio(); if (!c) return;
+    try {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, c.currentTime);
+      if (endF) o.frequency.exponentialRampToValueAtTime(endF, c.currentTime + d);
+      g.gain.setValueAtTime(v, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + d);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + d);
+    } catch {}
+  }
+  const whistle = () => { beep(2650, 0.22, "triangle", 0.10, 2820); setTimeout(() => beep(2720, 0.30, "triangle", 0.09, 2500), 130); };
+  const foulWhistle = () => { beep(2800, 0.18, "square", 0.06, 2600); setTimeout(() => beep(2850, 0.34, "square", 0.06, 2400), 210); };
+  const kickSnd = (p = 0.6) => beep(135 + p * 85, 0.09, "triangle", 0.16, 48);
+  const goalSnd = () => [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => beep(n, 0.24, "triangle", 0.13), i * 100));
+
+  // === SETTINGS ===
+  let weather = "grass";
+  let durationSec = 120;
+  let squadSize = 6;
+  let gsStarNum = 45;
+  const W_DATA = {
+    grass: { f: 0.982, sp: 1.0,  c1: "#207c39", c2: "#1b6e32", apron: "#0d1f14", line: "rgba(255,255,255,0.92)" },
+    sunny: { f: 0.986, sp: 1.05, c1: "#2d9c3d", c2: "#268a35", apron: "#132917", line: "rgba(255,255,255,0.95)" },
+    rainy: { f: 0.990, sp: 1.06, c1: "#155936", c2: "#114d2e", apron: "#0a1714", line: "rgba(235,248,255,0.88)" },
+    snowy: { f: 0.969, sp: 0.90, c1: "#dce7ef", c2: "#cfdce6", apron: "#1a2530", line: "rgba(255,255,255,0.96)" },
+    storm: { f: 0.992, sp: 1.08, c1: "#103f2b", c2: "#0d3524", apron: "#060c14", line: "rgba(215,235,255,0.84)" },
+    turf:  { f: 0.984, sp: 1.04, c1: "#1a7a5c", c2: "#166b50", apron: "#171c22", line: "rgba(245,255,250,0.94)" }
+  };
+
+  // === PITCH ===
+  const PW = 1140, PH = 680;
+  const FL = 38, FR = PW - 38, FT = 26, FB = PH - 26;
+  const GT = PH / 2 - 88, GB = PH / 2 + 88, GD = 34;
+
+  const canvas = document.getElementById("pitch");
+  const ctx = canvas.getContext("2d");
+  const stage = document.getElementById("stage");
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(280, Math.floor(r.width * dpr));
+    canvas.height = Math.max(180, Math.floor(r.height * dpr));
+  }
+  window.addEventListener("resize", resize);
+
+  // === STATE ===
+  let state = "menu"; // menu | playing | goal | ended
+  let scGS = 0, scFB = 0, timeLeft = durationSec, goalTimer = 0, lastScorer = "gs";
+  let players = [], ball = { x: PW / 2, y: PH / 2, vx: 0, vy: 0, r: 9.5, owner: null, spin: 0 };
+  let ref = { x: PW / 2, y: PH / 2 - 120, angle: Math.PI / 2, step: 0, card: null, cardTimer: 0 };
+  let refBannerTimer = 0;
+  let particles = [], confetti = [], floatTexts = [], weatherPts = [];
+  let netShakeL = 0, netShakeR = 0;
+  let ballTrail = [];
+  let superShotTimer = 0;
+  let lightningAlpha = 0, lightningTimer = 4.2;
+
+  const sticks = { gs: { x: 0, y: 0, active: false }, fb: { x: 0, y: 0, active: false } };
+  const keys = {};
+
+  function initWeather() {
+    weatherPts = [];
+    const n = weather === "storm" ? 190 : weather === "rainy" ? 125 : weather === "snowy" ? 105 : 0;
+    for (let i = 0; i < n; i++) {
+      weatherPts.push({
+        x: Math.random() * PW, y: Math.random() * PH,
+        vy: weather === "storm" ? 760 + Math.random() * 260 : weather === "rainy" ? 560 + Math.random() * 200 : 50 + Math.random() * 45,
+        vx: weather === "storm" ? -290 : weather === "rainy" ? -110 : (Math.random() - 0.5) * 35,
+        s: weather === "storm" ? 18 + Math.random() * 14 : weather === "rainy" ? 12 + Math.random() * 10 : 2 + Math.random() * 3
+      });
+    }
+  }
+
+  const GS_STAR_INFO = {
+    45: { name: "Osimhen",  skin: "#5c3a21", hair: "#16110e", mask: true },
+    53: { name: "B. Alper", skin: "#e8be9e", hair: "#2b1e16", mask: false },
+    10: { name: "L. Sané",  skin: "#8d5c3c", hair: "#17120e", mask: false },
+    20: { name: "İlkay",    skin: "#eac4a6", hair: "#1f1814", mask: false }
+  };
+
+  function resetPositions(kickoff = "gs") {
+    const st = GS_STAR_INFO[gsStarNum] || GS_STAR_INFO[45];
+    const gsOff = kickoff === "gs" ? 42 : 102;
+    const fbOff = kickoff === "fb" ? 42 : 102;
+
+    if (squadSize === 6) {
+      players = [
+        // GALATASARAY 6'lı Büyük Ordu
+        { team: "gs", role: "gk",  x: FL + 38,  y: PH / 2,       homeX: FL + 38,  homeY: PH / 2,       num: 1,  name: "Uğurcan",  c1: "#00bcd4", c2: "#006064", skin: "#ecc3a3", hair: "#2d2118", angle: 0,       isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+        { team: "gs", role: "def", x: FL + 165, y: PH / 2 - 110, homeX: FL + 165, homeY: PH / 2 - 110, num: 42, name: "Bardakcı", c1: "#A90432", c2: "#FDB912", skin: "#e5bc9c", hair: "#241a13", angle: 0,       isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+        { team: "gs", role: "def", x: FL + 165, y: PH / 2 + 110, homeX: FL + 165, homeY: PH / 2 + 110, num: 6,  name: "Sánchez",  c1: "#A90432", c2: "#FDB912", skin: "#633d24", hair: "#14100d", angle: 0,       isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+        { team: "gs", role: "mid", x: FL + 295, y: PH / 2 - 135, homeX: FL + 295, homeY: PH / 2 - 135, num: 34, name: "Torreira", c1: "#A90432", c2: "#FDB912", skin: "#e4b998", hair: "#1c140e", angle: 0,       isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+        { team: "gs", role: "mid", x: FL + 295, y: PH / 2 + 135, homeX: FL + 295, homeY: PH / 2 + 135, num: 8,  name: "G. Sara",  c1: "#A90432", c2: "#FDB912", skin: "#d9a57e", hair: "#241911", angle: 0,       isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+        { team: "gs", role: "fwd", x: PW / 2 - gsOff, y: PH / 2, homeX: FL + 380, homeY: PH / 2,       num: gsStarNum, name: st.name, c1: "#A90432", c2: "#FDB912", skin: st.skin, hair: st.hair, mask: st.mask, angle: 0, isUser: true, vx:0, vy:0, r:17, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+
+        // FENERBAHÇE 6'lı Büyük Ordu
+        { team: "fb", role: "gk",  x: FR - 38,  y: PH / 2,       homeX: FR - 38,  homeY: PH / 2,       num: 1,  name: "Kaleci",    c1: "#84cc16", c2: "#365314", skin: "#e8be9e", hair: "#2b1e16", angle: Math.PI, isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 },
+        { team: "fb", role: "def", x: FR - 165, y: PH / 2 - 110, homeX: FR - 165, homeY: PH / 2 - 110, num: 37, name: "Škriniar",  c1: "#002D72", c2: "#FFED00", skin: "#eed0b7", hair: "#3d2d20", angle: Math.PI, isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 },
+        { team: "fb", role: "def", x: FR - 165, y: PH / 2 + 110, homeX: FR - 165, homeY: PH / 2 + 110, num: 4,  name: "Defans",    c1: "#002D72", c2: "#FFED00", skin: "#c9926b", hair: "#1a1410", angle: Math.PI, isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 },
+        { team: "fb", role: "mid", x: FR - 295, y: PH / 2 - 135, homeX: FR - 295, homeY: PH / 2 - 135, num: 6,  name: "Guendouzi", c1: "#002D72", c2: "#FFED00", skin: "#e6c0a2", hair: "#2e2017", angle: Math.PI, isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 },
+        { team: "fb", role: "mid", x: FR - 295, y: PH / 2 + 135, homeX: FR - 295, homeY: PH / 2 + 135, num: 7,  name: "Kanté",     c1: "#002D72", c2: "#FFED00", skin: "#5c3a21", hair: "#14100d", angle: Math.PI, isUser: false, vx:0, vy:0, r:16, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 },
+        { team: "fb", role: "fwd", x: PW / 2 + fbOff, y: PH / 2, homeX: FR - 380, homeY: PH / 2,       num: 9,  name: "Forvet",    c1: "#002D72", c2: "#FFED00", skin: "#d9a57e", hair: "#1a1410", angle: Math.PI, isUser: true,  vx:0, vy:0, r:17, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 }
+      ];
+    } else {
+      players = [
+        { team: "gs", role: "gk",  x: FL + 40,  y: PH / 2, homeX: FL + 40,  homeY: PH / 2, num: 1,  name: "Uğurcan",  c1: "#00bcd4", c2: "#006064", skin: "#ecc3a3", hair: "#2d2118", angle: 0, isUser: false, vx:0, vy:0, r:17, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+        { team: "gs", role: "def", x: FL + 190, y: PH / 2, homeX: FL + 190, homeY: PH / 2, num: 42, name: "Bardakcı", c1: "#A90432", c2: "#FDB912", skin: "#e5bc9c", hair: "#241a13", angle: 0, isUser: false, vx:0, vy:0, r:17, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+        { team: "gs", role: "fwd", x: PW / 2 - gsOff, y: PH / 2, homeX: FL + 360, homeY: PH / 2, num: gsStarNum, name: st.name, c1: "#A90432", c2: "#FDB912", skin: st.skin, hair: st.hair, mask: st.mask, angle: 0, isUser: true, vx:0, vy:0, r:18, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:1, sy:0, stun:0 },
+
+        { team: "fb", role: "gk",  x: FR - 40,  y: PH / 2, homeX: FR - 40,  homeY: PH / 2, num: 1,  name: "Kaleci",   c1: "#84cc16", c2: "#365314", skin: "#e8be9e", hair: "#2b1e16", angle: Math.PI, isUser: false, vx:0, vy:0, r:17, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 },
+        { team: "fb", role: "def", x: FR - 190, y: PH / 2, homeX: FR - 190, homeY: PH / 2, num: 37, name: "Škriniar", c1: "#002D72", c2: "#FFED00", skin: "#eed0b7", hair: "#3d2d20", angle: Math.PI, isUser: false, vx:0, vy:0, r:17, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 },
+        { team: "fb", role: "fwd", x: PW / 2 + fbOff, y: PH / 2, homeX: FR - 360, homeY: PH / 2, num: 9,  name: "Forvet",   c1: "#002D72", c2: "#FFED00", skin: "#d9a57e", hair: "#1a1410", angle: Math.PI, isUser: true,  vx:0, vy:0, r:18, step:0, kickCd:0, kickAnim:0, jumpZ:0, jumpVz:0, slide:0, sx:-1, sy:0, stun:0 }
+      ];
+    }
+    ball = { x: PW / 2, y: PH / 2, vx: 0, vy: 0, r: 9.5, owner: null, spin: 0 };
+    particles = []; floatTexts = [];
+  }
+
+  const getMain = (team) => players.find(p => p.team === team && p.isUser);
+
+  function addFloat(x, y, text, color) { floatTexts.push({ x, y, text, color, life: 0.9 }); }
+  function setComm(msg) {
+    const el = document.getElementById("commBar");
+    if (el) el.textContent = "🎙️ " + msg;
+  }
+  function showRefBanner(icon, title, sub, color) {
+    document.getElementById("refCardIcon").textContent = icon;
+    const rt = document.getElementById("refTitle");
+    rt.textContent = title;
+    rt.style.color = color;
+    document.getElementById("refSub").textContent = sub;
+    document.getElementById("refOverlay").classList.remove("hidden");
+    refBannerTimer = 1.65;
+  }
+
+  function callFoul(fouler, victim) {
+    if (fouler.foulCd > 0) return;
+    fouler.foulCd = 2.6;
+    fouler.yellows = (fouler.yellows || 0) + 1;
+    foulWhistle();
+
+    const isRed = fouler.yellows >= 2;
+    ref.card = isRed ? "red" : "yellow";
+    ref.cardTimer = 1.8;
+
+    // Award free kick / easy scoring chance right to the victim!
+    ball.owner = victim;
+    ball.x = victim.x;
+    ball.y = victim.y;
+    ball.vx = 0; ball.vy = 0;
+
+    // Push nearby opponents back so victim can cleanly shoot!
+    for (const o of players) {
+      if (o.team === fouler.team && o.role !== "gk") {
+        const dx = o.x - victim.x, dy = o.y - victim.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 130) {
+          o.x += (dx / d) * (135 - d);
+          o.y += (dy / d) * (135 - d);
+          o.stun = isRed ? 2.4 : 1.3;
+        }
+      }
+    }
+
+    if (isRed) {
+      fouler.sentOff = 12; // 12 seconds sidelined for red card!
+      addFloat(fouler.x, fouler.y - 34, "🟥 KIRMIZI KART!", "#ef4444");
+      showRefBanner("🟥", "KIRMIZI KART!", `${fouler.name} ikinci sarıdan atıldı!`, "#f87171");
+      setComm(`DÜÜÜT! ${fouler.name} KIRMIZI KART gördü! Serbest vuruş!`);
+    } else {
+      addFloat(fouler.x, fouler.y - 34, "🟨 SARI KART!", "#fde047");
+      showRefBanner("🟨", "FAUL! SARI KART", `${fouler.name} faul yaptı — vuruş ${victim.name}'da!`, "#fde047");
+      setComm(`DÜÜÜT! ${fouler.name}'a SARI KART! Haydi gol olsun!`);
+    }
+  }
+
+  function switchPlayer(team) {
+    const outfield = players.filter(p => p.team === team && p.role !== "gk");
+    if (outfield.length < 2) return;
+    const curIdx = outfield.findIndex(p => p.isUser);
+    outfield.forEach(p => p.isUser = false);
+    const next = outfield[(curIdx + 1) % outfield.length];
+    next.isUser = true;
+    addFloat(next.x, next.y - 26, next.name + " ★", team === "gs" ? "#FDB912" : "#FFED00");
+    setComm((team === "gs" ? "Galatasaray" : "Fenerbahçe") + " kontrolü " + next.name + "'a geçti!");
+    beep(540, 0.06, "sine", 0.06);
+  }
+
+  function shoot(team) {
+    if (state !== "playing") return;
+    const u = getMain(team); if (!u) return;
+    if (ball.owner === u || Math.hypot(ball.x - u.x, ball.y - u.y) < 52) {
+      const gx = team === "gs" ? FR : FL;
+      let dx = Math.cos(u.angle), dy = Math.sin(u.angle);
+      const tdx = gx - ball.x, tdy = (PH / 2) - ball.y;
+      const td = Math.hypot(tdx, tdy) || 1;
+      dx = dx * 0.55 + (tdx / td) * 0.45;
+      dy = dy * 0.55 + (tdy / td) * 0.45;
+      const d = Math.hypot(dx, dy) || 1;
+      const isSuper = Math.hypot(u.vx, u.vy) > 150 || u.jumpZ > 4;
+      const spd = isSuper ? 890 : 740;
+      ball.vx = (dx / d) * spd; ball.vy = (dy / d) * spd;
+      ball.owner = null; u.kickCd = 0.24; u.kickAnim = 0.28;
+      if (isSuper) {
+        superShotTimer = 0.65;
+        addFloat(u.x, u.y - 32, "🔥 SÜPER ŞUT!", "#fb923c");
+        setComm(u.name + " müthiş bir füze gönderdi!");
+      } else {
+        setComm(u.name + " kaleyi yokladı!");
+      }
+      kickSnd(isSuper ? 1.0 : 0.8);
+    }
+  }
+
+  function pass(team) {
+    if (state !== "playing") return;
+    const u = getMain(team); if (!u) return;
+    if (ball.owner === u || Math.hypot(ball.x - u.x, ball.y - u.y) < 54) {
+      const mate = players.find(p => p.team === team && p.role === "def");
+      const dx = mate ? (mate.x - ball.x) : Math.cos(u.angle);
+      const dy = mate ? (mate.y - ball.y) : Math.sin(u.angle);
+      const d = Math.hypot(dx, dy) || 1;
+      ball.vx = (dx / d) * 460; ball.vy = (dy / d) * 460;
+      ball.owner = null; u.kickCd = 0.2; u.kickAnim = 0.22;
+      kickSnd(0.4);
+    }
+  }
+
+  function skillSlide(team) {
+    if (state !== "playing") return;
+    const u = getMain(team); if (!u || u.slide > 0) return;
+    u.sx = Math.cos(u.angle); u.sy = Math.sin(u.angle);
+    u.slide = 0.42; u.jumpZ = 0; u.jumpVz = 0;
+    beep(240, 0.16, "sawtooth", 0.06, 110);
+    const has = ball.owner === u || Math.hypot(ball.x - u.x, ball.y - u.y) < 50;
+    addFloat(u.x, u.y - 28, has ? "ÇALIM!" : "KAYMA!", team === "gs" ? "#FDB912" : "#FFED00");
+    if (has) {
+      ball.owner = u;
+      for (const o of players) {
+        if (o.team !== team && o.role !== "gk" && Math.hypot(o.x - u.x, o.y - u.y) < 105) {
+          o.stun = 0.9;
+          addFloat(o.x, o.y - 24, "ŞAŞIRDI!", "#7dd3fc");
+        }
+      }
+    }
+  }
+
+  function jump(team) {
+    if (state !== "playing") return;
+    const u = getMain(team); if (!u || u.jumpZ > 1 || u.slide > 0) return;
+    u.jumpVz = 310; u.jumpZ = 1;
+    beep(270, 0.1, "sine", 0.09, 540);
+    addFloat(u.x, u.y - 30, "ZIPLA!", "#34d399");
+  }
+
+  // === LOOP ===
+  function update(dt) {
+    const wd = W_DATA[weather];
+    for (const wp of weatherPts) {
+      wp.x += wp.vx * dt; wp.y += wp.vy * dt;
+      if (wp.y > PH + 10) { wp.y = -10; wp.x = Math.random() * PW; }
+      if (wp.x < -10) wp.x = PW + 10;
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      floatTexts[i].y -= 36 * dt; floatTexts[i].life -= dt;
+      if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
+    }
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const c = confetti[i]; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 420 * dt;
+      if (c.y > PH + 40) confetti.splice(i, 1);
+    }
+    netShakeL = Math.max(0, netShakeL - dt * 3);
+    netShakeR = Math.max(0, netShakeR - dt * 3);
+    if (refBannerTimer > 0) {
+      refBannerTimer -= dt;
+      if (refBannerTimer <= 0) document.getElementById("refOverlay").classList.add("hidden");
+    }
+    ref.cardTimer = Math.max(0, ref.cardTimer - dt);
+    if (ref.cardTimer <= 0) ref.card = null;
+    superShotTimer = Math.max(0, superShotTimer - dt);
+    if (!ball.owner && Math.hypot(ball.vx, ball.vy) > 520) {
+      ballTrail.push({ x: ball.x, y: ball.y, life: 0.25, fire: superShotTimer > 0 });
+      if (ballTrail.length > 18) ballTrail.shift();
+    }
+    for (let i = ballTrail.length - 1; i >= 0; i--) {
+      ballTrail[i].life -= dt;
+      if (ballTrail[i].life <= 0) ballTrail.splice(i, 1);
+    }
+    lightningAlpha = Math.max(0, lightningAlpha - dt * 2.8);
+    if (weather === "storm") {
+      lightningTimer -= dt;
+      if (lightningTimer <= 0) {
+        lightningAlpha = 0.82;
+        lightningTimer = 3.2 + Math.random() * 4.5;
+        beep(90, 0.35, "sawtooth", 0.05, 38);
+      }
+    }
+
+    if (state === "goal") {
+      goalTimer -= dt;
+      if (goalTimer <= 0) {
+        document.getElementById("goalOverlay").classList.add("hidden");
+        if (timeLeft <= 0) finish();
+        else { resetPositions(lastScorer === "gs" ? "fb" : "gs"); state = "playing"; whistle(); }
+      }
+      return;
+    }
+    if (state !== "playing") return;
+
+    timeLeft = Math.max(0, timeLeft - dt);
+    updateHud();
+    if (timeLeft <= 0) { finish(); return; }
+
+    for (const p of players) {
+      p.kickCd = Math.max(0, p.kickCd - dt);
+      p.kickAnim = Math.max(0, p.kickAnim - dt);
+      p.stun = Math.max(0, p.stun - dt);
+      p.foulCd = Math.max(0, (p.foulCd || 0) - dt);
+      if (p.sentOff > 0) { p.sentOff -= dt; p.y = FT + 12; p.vx = 0; p.vy = 0; continue; }
+      if (p.jumpZ > 0 || p.jumpVz !== 0) {
+        p.jumpZ += p.jumpVz * dt; p.jumpVz -= 960 * dt;
+        if (p.jumpZ <= 0) { p.jumpZ = 0; p.jumpVz = 0; }
+      }
+      if (p.stun > 0) { p.vx *= 0.85; p.vy *= 0.85; continue; }
+
+      if (p.slide > 0) {
+        p.slide = Math.max(0, p.slide - dt);
+        p.vx = p.sx * 410 * wd.sp; p.vy = p.sy * 410 * wd.sp;
+        if (Math.random() < 0.65) {
+          particles.push({ x: p.x, y: p.y + 7, vx: -p.sx * 80 + (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 40, r: 3.5, c: weather === "snowy" ? "#fff" : "#4ade80", life: 0.4 });
+        }
+        for (const v of players) {
+          if (v.team !== p.team && v.role !== "gk" && !v.sentOff && Math.hypot(p.x - v.x, p.y - v.y) < 42) {
+            if (Math.random() < 0.42) {
+              callFoul(p, v);
+              p.slide = 0;
+              break;
+            }
+          }
+        }
+        if (ball.owner && ball.owner.team !== p.team && Math.hypot(p.x - ball.x, p.y - ball.y) < 48) {
+          ball.owner.stun = 0.85; ball.owner = p; kickSnd(0.4);
+          addFloat(p.x, p.y - 26, "TOP ÇALINDI!", "#4ade80");
+        }
+      } else if (p.isUser) {
+        let tx = 0, ty = 0;
+        const st = sticks[p.team];
+        if (st.active) { tx = st.x; ty = st.y; }
+        else if (p.team === "gs") {
+          if (keys["KeyW"]) ty -= 1; if (keys["KeyS"]) ty += 1;
+          if (keys["KeyA"]) tx -= 1; if (keys["KeyD"]) tx += 1;
+        } else {
+          if (keys["ArrowUp"]) ty -= 1; if (keys["ArrowDown"]) ty += 1;
+          if (keys["ArrowLeft"]) tx -= 1; if (keys["ArrowRight"]) tx += 1;
+        }
+        const m = Math.hypot(tx, ty);
+        if (m > 0.05) {
+          tx /= Math.max(1, m); ty /= Math.max(1, m);
+          p.angle = Math.atan2(ty, tx);
+        }
+        p.vx = tx * 295 * wd.sp; p.vy = ty * 295 * wd.sp;
+      } else if (p.role === "gk") {
+        const gx = p.team === "gs" ? FL + 36 : FR - 36;
+        const ty = Math.max(GT + 14, Math.min(GB - 14, ball.y));
+        const dx = gx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
+        p.vx = d > 4 ? (dx / d) * Math.min(185, d * 5) : 0;
+        p.vy = d > 4 ? (dy / d) * Math.min(185, d * 5) : 0;
+      } else {
+        // Independent AI per player: unique patrol orbits, pressing, runs & tackling!
+        const tNow = performance.now() * 0.001;
+        const seed = p.num * 1.7 + (p.team === "gs" ? 0.3 : 2.1);
+        let tx = p.homeX + Math.sin(tNow * 1.15 + seed) * 75;
+        let ty = p.homeY + Math.cos(tNow * 0.9 + seed * 1.3) * 68;
+
+        const distBall = Math.hypot(ball.x - p.x, ball.y - p.y);
+        if (p.role === "def") {
+          // Defenders hold line, shift to ball Y, and rush out only if ball enters their zone
+          const inDanger = p.team === "gs" ? ball.x < PW * 0.42 : ball.x > PW * 0.58;
+          if (inDanger && distBall < 155) { tx = ball.x; ty = ball.y; }
+          else { tx = p.homeX + Math.sin(tNow * 0.7 + seed) * 35; ty = p.homeY + (ball.y - p.homeY) * 0.42; }
+        } else if (p.role === "mid") {
+          // Midfielders actively press ball if closest OR make dynamic overlapping wing runs!
+          if (distBall < 165) { tx = ball.x; ty = ball.y; }
+          else {
+            const attackPush = p.team === "gs" ? 130 : -130;
+            tx = p.homeX + (ball.x - PW / 2) * 0.45 + Math.sin(tNow * 1.4 + seed) * 60 + (ball.owner?.team === p.team ? attackPush : 0);
+            ty = p.homeY + Math.cos(tNow * 1.25 + seed) * 78;
+          }
+        } else {
+          // Non-user forward drifts across penalty box looking for through balls!
+          tx = (p.team === "gs" ? FR - 240 : FL + 240) + Math.sin(tNow * 1.5 + seed) * 85;
+          ty = PH / 2 + Math.cos(tNow * 1.35 + seed) * 145;
+          if (distBall < 140) { tx = ball.x; ty = ball.y; }
+        }
+
+        const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
+        const aiSpd = (p.role === "mid" ? 210 : 182) * wd.sp;
+        p.vx = d > 10 ? (dx / d) * aiSpd : 0;
+        p.vy = d > 10 ? (dy / d) * aiSpd : 0;
+        if (Math.hypot(p.vx, p.vy) > 18) p.angle = Math.atan2(p.vy, p.vx);
+
+        // AI makes smart passes or takes shots if open near goal!
+        if (ball.owner === p && p.kickCd <= 0) {
+          const gx = p.team === "gs" ? FR : FL;
+          if (Math.abs(p.x - gx) < 280) {
+            const gdx = gx - ball.x, gdy = (PH / 2 + (Math.random() - 0.5) * 90) - ball.y;
+            const gd = Math.hypot(gdx, gdy) || 1;
+            ball.vx = (gdx / gd) * 620; ball.vy = (gdy / gd) * 620;
+            ball.owner = null; p.kickCd = 0.7; p.kickAnim = 0.25; kickSnd(0.6);
+            setComm(p.name + " kaleye vurdu!");
+          } else {
+            const u = getMain(p.team);
+            const dxu = u.x - p.x, dyu = u.y - p.y, du = Math.hypot(dxu, dyu) || 1;
+            ball.vx = (dxu / du) * 430; ball.vy = (dyu / du) * 430;
+            ball.owner = null; p.kickCd = 0.65; p.kickAnim = 0.2; kickSnd(0.32);
+            setComm(p.name + " -> " + u.name + " harika pas!");
+          }
+        }
+      }
+
+      p.x = Math.max(FL + p.r, Math.min(FR - p.r, p.x + p.vx * dt));
+      p.y = Math.max(FT + p.r, Math.min(FB - p.r, p.y + p.vy * dt));
+      if (Math.hypot(p.vx, p.vy) > 35) p.step += dt * 11;
+    }
+
+    // Referee follows the action on the pitch!
+    {
+      const rtx = Math.max(FL + 90, Math.min(FR - 90, ball.x + 20));
+      const rty = Math.max(FT + 60, Math.min(FB - 60, ball.y - 95));
+      const rdx = rtx - ref.x, rdy = rty - ref.y, rd = Math.hypot(rdx, rdy) || 1;
+      if (rd > 12) {
+        ref.x += (rdx / rd) * Math.min(200, rd * 2.5) * dt;
+        ref.y += (rdy / rd) * Math.min(200, rd * 2.5) * dt;
+        ref.angle = Math.atan2(rdy, rdx);
+        ref.step += dt * 9;
+      }
+    }
+
+    // Ball pickup
+    for (const p of players) {
+      if (p.kickCd > 0 || p.stun > 0) continue;
+      if (Math.hypot(ball.x - p.x, ball.y - p.y) < p.r + ball.r + 3) {
+        if (p.role === "gk") {
+          ball.vx = (p.team === "gs" ? 1 : -1) * 440;
+          ball.vy = (Math.random() - 0.5) * 260;
+          ball.owner = null; p.kickCd = 0.32; kickSnd(0.5);
+        } else if (!ball.owner || (ball.owner.team !== p.team && (p.slide > 0 || Math.random() < dt * 2.2))) {
+          ball.owner = p;
+        }
+      }
+    }
+
+    if (ball.owner) {
+      const o = ball.owner;
+      const lx = o.x + Math.cos(o.angle) * (o.r + ball.r + 3);
+      const ly = o.y + Math.sin(o.angle) * (o.r + ball.r + 3);
+      ball.x += (lx - ball.x) * Math.min(1, dt * 16);
+      ball.y += (ly - ball.y) * Math.min(1, dt * 16);
+      ball.vx = o.vx; ball.vy = o.vy;
+    } else {
+      ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      const dmp = Math.pow(wd.f, dt * 60);
+      ball.vx *= dmp; ball.vy *= dmp;
+    }
+    ball.spin += Math.hypot(ball.vx, ball.vy) * dt * 0.04;
+
+    if (ball.y - ball.r < FT) { ball.y = FT + ball.r; ball.vy = Math.abs(ball.vy) * 0.8; }
+    if (ball.y + ball.r > FB) { ball.y = FB - ball.r; ball.vy = -Math.abs(ball.vy) * 0.8; }
+
+    const inG = ball.y > GT + 4 && ball.y < GB - 4;
+    if (ball.x - ball.r < FL) {
+      if (inG) { if (ball.x < FL - GD + 10) { scFB++; onGoal("fb"); } }
+      else { ball.x = FL + ball.r; ball.vx = Math.abs(ball.vx) * 0.8; }
+    }
+    if (ball.x + ball.r > FR) {
+      if (inG) { if (ball.x > FR + GD - 10) { scGS++; onGoal("gs"); } }
+      else { ball.x = FR - ball.r; ball.vx = -Math.abs(ball.vx) * 0.8; }
+    }
+  }
+
+  function onGoal(team) {
+    lastScorer = team; state = "goal"; goalTimer = 1.9;
+    if (team === "gs") netShakeR = 1; else netShakeL = 1;
+    whistle(); setTimeout(goalSnd, 180); updateHud();
+    const cols = team === "gs" ? ["#A90432", "#FDB912", "#fff"] : ["#002D72", "#FFED00", "#fff"];
+    for (let i = 0; i < 65; i++) {
+      confetti.push({ x: PW / 2, y: PH / 2, vx: (Math.random() - 0.5) * 440, vy: -120 - Math.random() * 260, c: cols[i % 3], sz: 6 + Math.random() * 5 });
+    }
+    document.getElementById("goalTitle").textContent = team === "gs" ? "GOOOOL! GS ★" : "GOOOOL! FB";
+    document.getElementById("goalSub").textContent = team === "gs" ? "Sen (Galatasaray) gol attın!" : "Arkadaşın (Fenerbahçe) gol attı!";
+    document.getElementById("goalOverlay").classList.remove("hidden");
+  }
+
+  function finish() {
+    state = "ended"; whistle();
+    document.getElementById("endScore").textContent = `${scGS} - ${scFB}`;
+    document.getElementById("endTitle").textContent = scGS > scFB ? "GALATASARAY KAZANDI!" : scFB > scGS ? "FENERBAHÇE KAZANDI!" : "BERABERE BİTTİ!";
+    document.getElementById("endSub").textContent = scGS > scFB ? "Tebrikler, arkadaşını yendin!" : scFB > scGS ? "Arkadaşın kazandı! Rövanş ister misin?" : "Harika bir derbi oldu!";
+    document.getElementById("endOverlay").classList.remove("hidden");
+  }
+
+  // === DRAW (REALISTIC BROADCAST STADIUM) ===
+  function draw() {
+    const wd = W_DATA[weather];
+    const cw = canvas.width, ch = canvas.height;
+    const sc = Math.min(cw / PW, ch / PH);
+    const ox = (cw - PW * sc) / 2, oy = (ch - PH * sc) / 2;
+
+    ctx.save();
+    ctx.fillStyle = wd.apron;
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.translate(ox, oy); ctx.scale(sc, sc);
+
+    // Outer track / Halı saha cage border
+    if (weather === "turf") {
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(FL - 38, FT - 28, (FR - FL) + 76, (FB - FT) + 56);
+      ctx.strokeStyle = "rgba(52,211,153,0.45)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(FL - 26, FT - 20, (FR - FL) + 52, (FB - FT) + 40);
+    } else {
+      // Stadium LED perimeter boards
+      const bGrad = ctx.createLinearGradient(FL, 0, FR, 0);
+      bGrad.addColorStop(0, "#A90432");
+      bGrad.addColorStop(0.5, "#1f2937");
+      bGrad.addColorStop(1, "#002D72");
+      ctx.fillStyle = bGrad;
+      ctx.fillRect(FL - 22, FT - 18, (FR - FL) + 44, 12);
+      ctx.fillRect(FL - 22, FB + 6, (FR - FL) + 44, 12);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.font = "900 8px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("★ GALATASARAY  •  TRENDYOL SÜPER LİG  •  DERBİ  •  FENERBAHÇE ★", PW / 2, FT - 9);
+      ctx.fillText("★ 2 KİŞİLİK DERBİ KONSOLU  •  GS vs FB  •  CANLI YAYIN ★", PW / 2, FB + 15);
+    }
+
+    // Mowed pitch stripes
+    const sw = (FR - FL) / 14;
+    for (let i = 0; i < 14; i++) {
+      ctx.fillStyle = i % 2 === 0 ? wd.c1 : wd.c2;
+      ctx.fillRect(FL + i * sw, FT, sw + 1, FB - FT);
+    }
+
+    // Subtle glossy wet sheen in rainy / storm mode
+    if (weather === "rainy" || weather === "storm") {
+      ctx.fillStyle = "rgba(170,215,255,0.09)";
+      ctx.beginPath(); ctx.ellipse(280, 195, 58, 24, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(720, 410, 66, 26, -0.15, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Crisp pitch markings
+    ctx.strokeStyle = wd.line; ctx.lineWidth = 3;
+    ctx.strokeRect(FL, FT, FR - FL, FB - FT);
+    ctx.beginPath(); ctx.moveTo(PW / 2, FT); ctx.lineTo(PW / 2, FB); ctx.stroke();
+    ctx.beginPath(); ctx.arc(PW / 2, PH / 2, 72, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(PW / 2, PH / 2, 4.5, 0, Math.PI * 2); ctx.fillStyle = wd.line; ctx.fill();
+
+    // Penalty & 6-yard boxes + Penalty arcs + spots
+    ctx.strokeRect(FL, PH / 2 - 140, 128, 280);
+    ctx.strokeRect(FR - 128, PH / 2 - 140, 128, 280);
+    ctx.strokeRect(FL, PH / 2 - 78, 48, 156);
+    ctx.strokeRect(FR - 48, PH / 2 - 78, 48, 156);
+    ctx.beginPath(); ctx.arc(FL + 92, PH / 2, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(FR - 92, PH / 2, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(FL + 92, PH / 2, 54, -0.78, 0.78); ctx.stroke();
+    ctx.beginPath(); ctx.arc(FR - 92, PH / 2, 54, Math.PI - 0.78, Math.PI + 0.78); ctx.stroke();
+
+    // Corner arcs & flags
+    [[FL, FT, 0, Math.PI/2], [FR, FT, Math.PI/2, Math.PI], [FL, FB, -Math.PI/2, 0], [FR, FB, Math.PI, Math.PI*1.5]].forEach(([cx, cy, a1, a2]) => {
+      ctx.beginPath(); ctx.arc(cx, cy, 14, a1, a2); ctx.stroke();
+      ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Realistic 3D-perspective goals with mesh nets!
+    drawGoal(FL - GD, GT, GD, GB - GT, netShakeL, true);
+    drawGoal(FR, GT, GD, GB - GT, netShakeR, false);
+
+    // Particles (turf/water/snow spray)
+    for (const pt of particles) {
+      ctx.globalAlpha = Math.max(0, pt.life * 2);
+      ctx.fillStyle = pt.c; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Players
+    for (const p of players) drawPlayer(p);
+
+    // Draw Referee (Hakem) on the pitch!
+    ctx.save();
+    ctx.translate(ref.x, ref.y);
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath(); ctx.ellipse(2, 9, 13, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(ref.angle);
+    ctx.fillStyle = "#111827";
+    ctx.beginPath(); ctx.roundRect(-8, -12, 14, 24, 6); ctx.fill();
+    ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = "#e8be9e"; ctx.beginPath(); ctx.arc(3, 0, 6.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1f2937"; ctx.beginPath(); ctx.arc(1.5, 0, 6.4, Math.PI * 0.45, Math.PI * 1.55); ctx.fill();
+    ctx.restore();
+    // Referee badge + raised Yellow/Red card!
+    ctx.save();
+    ctx.font = "900 8px system-ui,sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(0,0,0,0.75)";
+    ctx.beginPath(); ctx.roundRect(ref.x - 19, ref.y + 16, 38, 12, 4); ctx.fill();
+    ctx.fillStyle = "#fde047"; ctx.fillText("HAKEM", ref.x, ref.y + 24.5);
+    if (ref.card) {
+      ctx.fillStyle = ref.card === "red" ? "#ef4444" : "#facc15";
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+      ctx.fillRect(ref.x + 8, ref.y - 26, 10, 14);
+      ctx.strokeRect(ref.x + 8, ref.y - 26, 10, 14);
+    }
+    ctx.restore();
+
+    // Ball Motion / Fire Trail
+    for (const bt of ballTrail) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, bt.life * 2.4);
+      ctx.fillStyle = bt.fire ? "#fb923c" : "rgba(255,255,255,0.65)";
+      ctx.beginPath(); ctx.arc(bt.x, bt.y, ball.r * (0.4 + bt.life * 1.8), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Realistic Soccer Ball with Pentagon Panels
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.32)";
+    ctx.beginPath(); ctx.ellipse(ball.x + 2.5, ball.y + 6.5, ball.r, ball.r * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(ball.x, ball.y); ctx.rotate(ball.spin);
+    const bg = ctx.createRadialGradient(-3, -3, 1, 0, 0, ball.r);
+    if (weather === "snowy") { bg.addColorStop(0, "#ffb703"); bg.addColorStop(1, "#e85d04"); }
+    else { bg.addColorStop(0, "#ffffff"); bg.addColorStop(1, "#cbd5e1"); }
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.arc(0, 0, ball.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.arc(0, 0, ball.r * 0.34, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * ball.r * 0.68, Math.sin(a) * ball.r * 0.68, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Weather & Lighting Overlays
+    if (weather === "rainy" || weather === "storm") {
+      ctx.fillStyle = weather === "storm" ? "rgba(8, 16, 30, 0.32)" : "rgba(12, 28, 44, 0.16)";
+      ctx.fillRect(0, 0, PW, PH);
+      ctx.strokeStyle = weather === "storm" ? "rgba(210,232,255,0.68)" : "rgba(200,230,255,0.5)";
+      ctx.lineWidth = weather === "storm" ? 1.8 : 1.3;
+      ctx.beginPath();
+      for (const wp of weatherPts) { ctx.moveTo(wp.x, wp.y); ctx.lineTo(wp.x - (weather === "storm" ? 9 : 4), wp.y + wp.s); }
+      ctx.stroke();
+      if (lightningAlpha > 0) {
+        ctx.fillStyle = `rgba(235, 245, 255, ${lightningAlpha * 0.55})`;
+        ctx.fillRect(0, 0, PW, PH);
+      }
+    } else if (weather === "snowy") {
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      for (const wp of weatherPts) { ctx.beginPath(); ctx.arc(wp.x, wp.y, wp.s, 0, Math.PI * 2); ctx.fill(); }
+    } else if (weather === "sunny") {
+      const g = ctx.createRadialGradient(130, 0, 30, 220, 90, 780);
+      g.addColorStop(0, "rgba(255,244,175,0.30)"); g.addColorStop(0.5, "rgba(255,215,100,0.08)"); g.addColorStop(1, "rgba(255,200,80,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, PW, PH);
+    } else if (weather === "turf") {
+      // Bright corner Halı Saha LED floodlights!
+      [[FL, FT], [FR, FT], [FL, FB], [FR, FB]].forEach(([lx, ly]) => {
+        const lg = ctx.createRadialGradient(lx, ly, 4, lx, ly, 230);
+        lg.addColorStop(0, "rgba(235,255,245,0.28)"); lg.addColorStop(1, "rgba(235,255,245,0)");
+        ctx.fillStyle = lg; ctx.fillRect(0, 0, PW, PH);
+      });
+    }
+
+    // Float texts
+    for (const ft of floatTexts) {
+      ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+      ctx.font = "900 14px system-ui,sans-serif"; ctx.textAlign = "center";
+      ctx.strokeStyle = "#000"; ctx.lineWidth = 4; ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.globalAlpha = 1;
+
+    // Confetti
+    for (const c of confetti) { ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, c.sz, c.sz * 0.6); }
+
+    ctx.restore();
+  }
+
+  function drawGoal(x, y, w, h, shake, left) {
+    ctx.save();
+    const ox = Math.sin(performance.now() * 0.055) * 4.5 * shake * (left ? -1 : 1);
+    const goalLineX = left ? x + w : x;
+    const backX = left ? x + ox : x + w + ox;
+
+    // Dark interior depth shadow
+    ctx.fillStyle = "rgba(8, 12, 18, 0.34)";
+    ctx.fillRect(left ? backX : goalLineX, y, Math.abs(backX - goalLineX), h);
+
+    // Diamond/Grid mesh netting
+    ctx.strokeStyle = "rgba(255,255,255,0.52)";
+    ctx.lineWidth = 1;
+    const minX = Math.min(goalLineX, backX), maxX = Math.max(goalLineX, backX);
+    for (let gx = minX; gx <= maxX; gx += 6) {
+      ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
+    }
+    for (let gy = y; gy <= y + h; gy += 8) {
+      ctx.beginPath(); ctx.moveTo(goalLineX, gy); ctx.lineTo(backX, gy); ctx.stroke();
+    }
+
+    // Slanted rear support bars
+    ctx.strokeStyle = "rgba(215,225,240,0.85)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(goalLineX, y); ctx.lineTo(backX, y);
+    ctx.moveTo(goalLineX, y + h); ctx.lineTo(backX, y + h);
+    ctx.moveTo(backX, y); ctx.lineTo(backX, y + h);
+    ctx.stroke();
+
+    // Thick white front posts & crossbar with shadow
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(goalLineX + 2, y); ctx.lineTo(goalLineX + 2, y + h); ctx.stroke();
+
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(goalLineX, y); ctx.lineTo(goalLineX, y + h); ctx.stroke();
+
+    // Round end post caps
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(goalLineX, y, 4.5, 0, Math.PI * 2); ctx.arc(goalLineX, y + h, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPlayer(p) {
+    ctx.save();
+    const spd = Math.hypot(p.vx, p.vy);
+    const runAmt = Math.min(1, spd / 210);
+    const str = Math.sin(p.step) * runAmt * 8.5;
+    const arm = -Math.sin(p.step) * runAmt * 6.5;
+    const drawY = p.y - p.jumpZ * 0.85;
+    const jScale = Math.max(0.55, 1 - p.jumpZ / 110);
+
+    // Directional crisp ground shadow
+    ctx.fillStyle = weather === "sunny" ? `rgba(0,0,0,${0.36 * jScale})` : `rgba(0,0,0,${0.26 * jScale})`;
+    ctx.beginPath();
+    ctx.ellipse(p.x + (weather === "sunny" ? 5 : 2), p.y + 9, (p.slide > 0 ? 22 : 15) * jScale, 8.5 * jScale, p.slide > 0 ? Math.atan2(p.sy, p.sx) : 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // User indicator ring + bouncing chevron
+    if (p.isUser) {
+      const col = p.team === "gs" ? "#FDB912" : "#FFED00";
+      ctx.strokeStyle = col; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(p.x, drawY, p.r + 7, 0, Math.PI * 2); ctx.stroke();
+      const bob = Math.sin(performance.now() * 0.01) * 2.5;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(p.x, drawY - p.r - 10 + bob); ctx.lineTo(p.x - 5.5, drawY - p.r - 19 + bob); ctx.lineTo(p.x + 5.5, drawY - p.r - 19 + bob); ctx.closePath(); ctx.fill();
+    }
+
+    ctx.translate(p.x, drawY);
+    if (p.jumpZ > 0) { const s = 1 + Math.min(0.24, p.jumpZ / 140); ctx.scale(s, s); }
+    ctx.rotate(p.slide > 0 ? Math.atan2(p.sy, p.sx) : p.angle);
+
+    // 1. Athletic Legs & Cleats (krampon)
+    const sockCol = p.team === "gs" ? "#A90432" : "#002D72";
+    const bootCol = p.isUser ? (p.team === "gs" ? "#FDB912" : "#FFED00") : "#111827";
+    if (p.slide > 0) {
+      ctx.fillStyle = p.skin;
+      ctx.beginPath(); ctx.ellipse(14, -4.5, 11, 3.8, 0.05, 0, Math.PI * 2); ctx.ellipse(12, 5, 10, 3.6, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = bootCol;
+      ctx.beginPath(); ctx.ellipse(24, -3.5, 5.2, 2.8, 0.05, 0, Math.PI * 2); ctx.ellipse(21, 4.2, 5, 2.8, -0.1, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = sockCol;
+      ctx.beginPath(); ctx.ellipse(str * 0.85, -6.5, 6.5, 3.4, 0, 0, Math.PI * 2); ctx.ellipse(-str * 0.85 + (p.kickAnim > 0 ? 10 : 0), 6.5, 6.5, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = bootCol;
+      ctx.beginPath(); ctx.ellipse(str * 0.85 + 5.5, -6.5, 4.8, 2.8, 0, 0, Math.PI * 2); ctx.ellipse(-str * 0.85 + (p.kickAnim > 0 ? 10 : 0) + 5.5, 6.5, 4.8, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. Shorts
+    ctx.fillStyle = p.team === "gs" ? "#f8fafc" : "#001d4d";
+    ctx.beginPath(); ctx.roundRect(-8, -9.5, 11, 19, 4); ctx.fill();
+
+    // 3. Arms with Jersey Sleeves
+    ctx.fillStyle = p.skin;
+    ctx.beginPath(); ctx.ellipse(arm + 1, -14.2, 5.6, 2.9, -0.18, 0, Math.PI * 2); ctx.ellipse(-arm + 1, 14.2, 5.6, 2.9, 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.c1;
+    ctx.beginPath(); ctx.ellipse(arm * 0.5 - 1, -13.2, 4.2, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.c2;
+    ctx.beginPath(); ctx.ellipse(-arm * 0.5 - 1, 13.2, 4.2, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 4. Athletic Torso / Jersey (parçalı / çubuklu)
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(-8.5, -13.5, 15, 27, 7); ctx.clip();
+    ctx.fillStyle = p.c1; ctx.fillRect(-8.5, -13.5, 15, 13.5);
+    ctx.fillStyle = p.c2; ctx.fillRect(-8.5, 0, 15, 13.5);
+    ctx.restore();
+    ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(-8.5, -13.5, 15, 27, 7); ctx.stroke();
+
+    // Subtle Jersey Number on back
+    ctx.fillStyle = "#fff"; ctx.font = "900 7.5px system-ui,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(p.num), -2.5, 0);
+
+    // 5. Realistic Shaded Head + Hair + Osimhen Mask
+    const hg = ctx.createRadialGradient(5, -2, 1, 3, 0, 7.6);
+    hg.addColorStop(0, p.skin); hg.addColorStop(1, "rgba(0,0,0,0.28)");
+    ctx.fillStyle = p.skin;
+    ctx.beginPath(); ctx.arc(3.5, 0, 7.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(3.5, 0, 7.4, 0, Math.PI * 2); ctx.fill();
+
+    // Hair cap
+    ctx.fillStyle = p.hair;
+    ctx.beginPath(); ctx.arc(2.1, 0, 7.1, Math.PI * 0.42, Math.PI * 1.58); ctx.fill();
+
+    // Protective mask for Osimhen
+    if (p.mask) {
+      ctx.fillStyle = "#111827";
+      ctx.beginPath(); ctx.roundRect(6.2, -5.2, 3.2, 10.4, 1.5); ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Crisp player name badge
+    if (p.name && (p.isUser || p.role !== "gk")) {
+      ctx.save();
+      ctx.font = p.isUser ? "900 10px system-ui,sans-serif" : "700 8px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(8,11,18,0.72)";
+      const tw = ctx.measureText(p.name).width + 8;
+      ctx.beginPath(); ctx.roundRect(p.x - tw / 2, drawY + p.r + 4, tw, 12.5, 5); ctx.fill();
+      ctx.fillStyle = p.isUser ? (p.team === "gs" ? "#FDB912" : "#FFED00") : "#e2e8f0";
+      ctx.fillText(p.name, p.x, drawY + p.r + 12.8);
+      ctx.restore();
+    }
+  }
+
+    // === UI & CONTROLS ===
+  function updateHud() {
+    document.getElementById("scGS").textContent = String(scGS);
+    document.getElementById("scFB").textContent = String(scFB);
+    const s = Math.max(0, Math.ceil(timeLeft));
+    document.getElementById("hudClock").textContent = `${String(Math.floor(s / 60)).padStart(2,"0")}:${String(s % 60).padStart(2,"0")}`;
+  }
+
+  function startMatch() {
+    ensureAudio(); scGS = 0; scFB = 0; timeLeft = durationSec; confetti = [];
+    initWeather(); resetPositions("gs"); state = "playing";
+    ["menuOverlay", "settingsOverlay", "goalOverlay", "endOverlay"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    updateHud(); whistle();
+  }
+
+  // Bind dual multi-touch analog joysticks
+  function bindStick(wrapId, knobId, team) {
+    const w = document.getElementById(wrapId), k = document.getElementById(knobId);
+    let pid = null;
+    const upd = (e) => {
+      const r = w.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const maxR = Math.min(30, r.width * 0.28);
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      k.style.transform = `translate(${dx}px, ${dy}px)`;
+      sticks[team].x = dx / maxR; sticks[team].y = dy / maxR;
+      sticks[team].active = Math.hypot(sticks[team].x, sticks[team].y) > 0.08;
+    };
+    const rst = () => {
+      pid = null; sticks[team].x = 0; sticks[team].y = 0; sticks[team].active = false;
+      k.style.transition = "transform 0.12s ease-out"; k.style.transform = "translate(0px,0px)";
+      setTimeout(() => { k.style.transition = ""; }, 130);
+    };
+    w.addEventListener("pointerdown", (e) => { e.preventDefault(); ensureAudio(); pid = e.pointerId; w.setPointerCapture?.(e.pointerId); upd(e); });
+    w.addEventListener("pointermove", (e) => { if (pid === e.pointerId) { e.preventDefault(); upd(e); } });
+    w.addEventListener("pointerup", (e) => { if (pid === e.pointerId) rst(); });
+    w.addEventListener("pointercancel", (e) => { if (pid === e.pointerId) rst(); });
+  }
+  bindStick("stickGS", "knobGS", "gs");
+  bindStick("stickFB", "knobFB", "fb");
+
+  // Buttons
+  const bindAct = (id, fn) => document.getElementById(id).addEventListener("pointerdown", (e) => { e.preventDefault(); ensureAudio(); fn(); });
+  bindAct("gsShoot", () => shoot("gs")); bindAct("gsPass", () => pass("gs")); bindAct("gsSkill", () => skillSlide("gs")); bindAct("gsJump", () => jump("gs"));
+  bindAct("fbShoot", () => shoot("fb")); bindAct("fbPass", () => pass("fb")); bindAct("fbSkill", () => skillSlide("fb")); bindAct("fbJump", () => jump("fb"));
+  document.getElementById("gsSwitch").addEventListener("click", () => { ensureAudio(); switchPlayer("gs"); });
+  document.getElementById("fbSwitch").addEventListener("click", () => { ensureAudio(); switchPlayer("fb"); });
+
+  document.getElementById("btnStart").addEventListener("click", startMatch);
+  document.getElementById("btnRematch").addEventListener("click", startMatch);
+  document.getElementById("btnApplyStart").addEventListener("click", startMatch);
+  document.getElementById("btnSettings").addEventListener("click", () => document.getElementById("settingsOverlay").classList.remove("hidden"));
+  document.getElementById("btnMenuSettings").addEventListener("click", () => document.getElementById("settingsOverlay").classList.remove("hidden"));
+  document.getElementById("btnEndSet").addEventListener("click", () => { document.getElementById("endOverlay").classList.add("hidden"); document.getElementById("settingsOverlay").classList.remove("hidden"); });
+  document.getElementById("btnCloseSet").addEventListener("click", () => document.getElementById("settingsOverlay").classList.add("hidden"));
+  document.getElementById("btnSound").addEventListener("click", () => { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; });
+
+  document.querySelectorAll("#wGrid .opt-btn").forEach(b => b.addEventListener("click", () => {
+    weather = b.dataset.w;
+    document.querySelectorAll("#wGrid .opt-btn").forEach(x => x.classList.toggle("selected", x === b));
+    initWeather();
+  }));
+  document.querySelectorAll("#szRow .opt-btn").forEach(b => b.addEventListener("click", () => {
+    squadSize = Number(b.dataset.sz);
+    document.querySelectorAll("#szRow .opt-btn").forEach(x => x.classList.toggle("selected", x === b));
+    resetPositions("gs");
+  }));
+  document.querySelectorAll("#gsStarGrid .opt-btn").forEach(b => b.addEventListener("click", () => {
+    gsStarNum = Number(b.dataset.pnum);
+    document.querySelectorAll("#gsStarGrid .opt-btn").forEach(x => x.classList.toggle("selected", x === b));
+    resetPositions("gs");
+  }));
+  document.querySelectorAll("#dRow .opt-btn").forEach(b => b.addEventListener("click", () => {
+    durationSec = Number(b.dataset.d);
+    document.querySelectorAll("#dRow .opt-btn").forEach(x => x.classList.toggle("selected", x === b));
+    if (state === "menu") timeLeft = durationSec;
+    updateHud();
+  }));
+
+  window.addEventListener("keydown", (e) => {
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+    keys[e.code] = true;
+    if (e.code === "Space") shoot("gs");
+    if (e.code === "KeyE") pass("gs");
+    if (e.code === "KeyQ") skillSlide("gs");
+    if (e.code === "KeyF") jump("gs");
+    if (e.code === "Enter") shoot("fb");
+    if (e.code === "ShiftRight") pass("fb");
+    if (e.code === "KeyL" || e.code === "Slash") skillSlide("fb");
+    if (e.code === "KeyK") jump("fb");
+    if (e.code === "Tab") { e.preventDefault(); switchPlayer("gs"); }
+    if (e.code === "KeyM") switchPlayer("fb");
+  });
+  window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.035, (ts - lastTs) / 1000); lastTs = ts;
+    update(dt); draw(); requestAnimationFrame(loop);
+  }
+  window.addEventListener("load", () => {
+    resize(); initWeather(); resetPositions("gs"); updateHud();
+    lastTs = performance.now(); requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>
