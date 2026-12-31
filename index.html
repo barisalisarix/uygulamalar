@@ -4,6 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Oyunlarım & Uygulamalarım — Ana Sayfa</title>
+<meta name="theme-color" content="#A90432" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Oyunlarım" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <style>
   :root {
     --bg: #0c1018;
@@ -26,6 +33,36 @@
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
+  .update-bar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 18px;
+    background: linear-gradient(90deg, #1b2234 0%, #3a0717 50%, #1b2234 100%);
+    border-bottom: 1.5px solid rgba(253,185,18,0.45);
+    backdrop-filter: blur(8px);
+  }
+  .update-brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 13px; font-weight: 900; color: #fff;
+  }
+  .update-status {
+    font-size: 11.5px; color: #ffe28a; font-weight: 700;
+  }
+  .btn-update {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 14px; border-radius: 999px;
+    border: 1.5px solid #ffe494;
+    background: linear-gradient(180deg, #FDB912, #cf9100);
+    color: #171005; font-size: 12.5px; font-weight: 950;
+    cursor: pointer; white-space: nowrap;
+    box-shadow: 0 3px 0 #785200;
+    transition: transform 0.08s ease;
+  }
+  .btn-update:active { transform: translateY(2px); box-shadow: 0 1px 0 #785200; }
+  .btn-update.loading { opacity: 0.78; pointer-events: none; }
+  @keyframes spin360 { to { transform: rotate(360deg); } }
+  .spin { display: inline-block; animation: spin360 0.8s linear infinite; }
+
   .wrap {
     max-width: 1080px;
     margin: 0 auto;
@@ -181,6 +218,16 @@
 </style>
 </head>
 <body>
+<nav class="update-bar" aria-label="Güncelleme çubuğu">
+  <div class="update-brand">
+    <span>🔥 Oyunlarım</span>
+    <span class="update-status" id="updateStatus">PWA Hazır</span>
+  </div>
+  <button type="button" class="btn-update" id="btnUpdateApps">
+    <span id="updateIcon">🔄</span>
+    <span>Uygulamaları Güncelle</span>
+  </button>
+</nav>
 <div class="wrap">
   <header class="hero">
     <div>
@@ -207,7 +254,7 @@
   <main class="grid" id="appGrid"></main>
 
   <footer>
-    <strong>📦 GitHub Pages Klasör Notu:</strong> Bu <code>index.html</code> dosyasını ve aşağıdaki oyun dosyalarını aynı klasöre (<code>barisalisarix/uygulamalar</code>) yüklediğinde tüm bağlantılar otomatik çalışır.
+    <strong>📦 GitHub Pages & PWA Notu:</strong> Zip içindeki tüm dosyaları (<code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code>, ikonlar ve oyunlar) aynı klasöre (<code>barisalisarix/uygulamalar</code>) yükle. Ana ekrana eklediğinde <strong>2. ikon (Alevli Altın Top)</strong> görünür; yukarıdaki <strong>🔄 Uygulamaları Güncelle</strong> düğmesi önbelleği temizleyip en güncel sürümü çeker.
     <div class="file-list" id="fileList"></div>
   </footer>
 </div>
@@ -314,6 +361,57 @@
     query = e.target.value;
     render();
   });
+
+  // === PWA SERVICE WORKER & ANINDA GÜNCELLEME ===
+  const btnUpdate = document.getElementById("btnUpdateApps");
+  const updateStatus = document.getElementById("updateStatus");
+  const updateIcon = document.getElementById("updateIcon");
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" })
+      .then((reg) => {
+        if (updateStatus) updateStatus.textContent = "Otomatik Güncelleme Aktif";
+        reg.update().catch(() => {});
+      })
+      .catch(() => {});
+  }
+
+  async function forceUpdateAllApps() {
+    btnUpdate.classList.add("loading");
+    updateIcon.classList.add("spin");
+    if (updateStatus) updateStatus.textContent = "GitHub'dan güncelleniyor...";
+
+    try {
+      // 1. Önbellekleri (Cache Storage) tamamen temizle
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      // 2. Service Worker'ı güncelle / yenile
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+        await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+      }
+      // 3. Yeni sürümü önbelleksiz yeniden yükle
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", String(Date.now()));
+      if (updateStatus) updateStatus.textContent = "Güncellendi! Yenileniyor...";
+      setTimeout(() => {
+        if (location.protocol.startsWith("http")) {
+          window.location.replace(url.toString());
+        } else {
+          btnUpdate.classList.remove("loading");
+          updateIcon.classList.remove("spin");
+          if (updateStatus) updateStatus.textContent = "Güncel (Önizleme)";
+        }
+      }, 450);
+    } catch {
+      window.location.reload();
+    }
+  }
+
+  btnUpdate.addEventListener("click", forceUpdateAllApps);
 
   render();
 })();
